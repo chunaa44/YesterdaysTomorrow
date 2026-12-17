@@ -35,7 +35,7 @@ func refresh(state: Progress) -> void:
 		var filled: bool = i in state.returned_books
 		$Books.get_node("Book%d" % i).visible = filled
 		$Books.get_node("Gap%d" % i).visible = not filled
-	$Toy/MissingKey.visible = not state.reed
+	$Ring.visible = state.shelf_complete() and not state.ring_taken
 	if raised != state.raised_spine:
 		if raised >= 0:
 			_move(raised, 0)
@@ -60,6 +60,9 @@ func placed(index: int, complete: bool) -> void:
 	if complete:
 		for i in range(8):
 			tap(i, i * 0.07)
+		$Ring.pivot_offset = $Ring.size / 2
+		$Ring.scale = Vector2.ZERO
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property($Ring, "scale", Vector2.ONE, 0.35).set_delay(0.5)
 	else:
 		$Books.get_node("Book%d" % index).position.y = resting_y[index] - 18
 		_move(index, 0)

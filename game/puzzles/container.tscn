@@ -3,8 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/room/books.svg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/items/battery.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/door/rocket.svg" id="3"]
-[ext_resource type="Texture2D" path="res://assets/items/key.svg" id="4"]
-[ext_resource type="Texture2D" path="res://assets/room/drawer.svg" id="5"]
+[ext_resource type="PackedScene" path="res://puzzles/shape_box.tscn" id="box"]
 [ext_resource type="Texture2D" path="res://assets/child/library/book_green.png" id="green"]
 [ext_resource type="Texture2D" path="res://assets/child/library/lower_yellow.png" id="yellow"]
 
@@ -216,26 +215,5 @@ ignore_texture_size = true
 stretch_mode = 5
 texture_normal = ExtResource("3")
 
-[node name="Key" type="TextureButton" parent="Tray" groups=["interact"]]
-offset_left = 656
-offset_top = 323
-offset_right = 850
-offset_bottom = 412
-focus_mode = 0
-mouse_default_cursor_shape = 2
-metadata/intent = "key"
-ignore_texture_size = true
-stretch_mode = 5
-texture_normal = ExtResource("4")
-
-[node name="FalseBottom" type="TextureButton" parent="Tray" groups=["interact"]]
-offset_left = 610
-offset_top = 292
-offset_right = 900
-offset_bottom = 437
-focus_mode = 0
-mouse_default_cursor_shape = 2
-metadata/intent = "lift"
-ignore_texture_size = true
-stretch_mode = 5
-texture_normal = ExtResource("5")
+[node name="ShapeBox" parent="Tray" instance=ExtResource("box")]
+visible = false

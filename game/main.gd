@@ -14,10 +14,12 @@ var room: Control
 var wall := 3
 var line := 0
 var pillow_open := false
-var child_night := false
 var door_tween: Tween
 
 func _ready() -> void:
+	for cell in [$Inventory/Battery, $Inventory/SpareBattery]:
+		cell.set_drag_forwarding(_drag_battery, Callable(), Callable())
+	$Adult/Bedroom/Clock.set_drag_forwarding(Callable(), _accept_battery, _insert_battery)
 	$Child/Library.book_dropped.connect(_drop_book)
 	for i in Progress.MISSING_BOOKS:
 		var item := $Inventory.get_node("Book%d" % i) as TextureButton
@@ -29,6 +31,20 @@ func _ready() -> void:
 				button.mouse_entered.connect(_hover.bind(button, true))
 				button.mouse_exited.connect(_hover.bind(button, false))
 	_select_player(player_number)
+
+func _drag_battery(_point: Vector2) -> Variant:
+	if $Inspect.visible or progress.battery_count() == 0 or progress.clock_powered:
+		return null
+	var preview := TextureRect.new()
+	preview.texture = $Inventory/Battery.texture
+	$Inventory/Battery.set_drag_preview(preview)
+	return "battery"
+
+func _accept_battery(_point: Vector2, data: Variant) -> bool:
+	return data is String and data == "battery" and not progress.clock_powered
+
+func _insert_battery(_point: Vector2, _data: Variant) -> void:
+	_click("digital_clock", $Adult/Bedroom/Clock.get_global_rect())
 
 func _drag_book(_point: Vector2, item: TextureButton, index: int) -> Variant:
 	if $Inspect.visible or index not in progress.carried_books:
@@ -67,11 +83,12 @@ func main(number: int) -> void:
 	wall = 3
 	line = 0
 	pillow_open = false
-	child_night = false
 	if door_tween:
 		door_tween.kill()
-	$Adult/Exit/Door.scale.x = 1.0
-	$Adult/Exit/Lock.show()
+	for side in [$Adult, $Child]:
+		side.get_node("Exit/Door").scale.x = 1.0
+		side.get_node("Exit/Lock").show()
+	$Inspect/Music.stop_audio()
 	$Menu.hide()
 	$Menu/Resume.show()
 	$Menu/Play.text = "Шинээр эхлэх"
@@ -83,6 +100,19 @@ func main(number: int) -> void:
 	$Story.show()
 	$Story/Line.text = INTRO[0]
 	$Story/Next.text = "Үргэлжлүүлэх"
+
+func _resume() -> void:
+	$Menu.hide()
+	if role == player_number - 1:
+		return
+	role = player_number - 1
+	$Inspect.hide()
+	$Inspect/Music.stop_audio()
+	$Feedback.dismiss()
+	progress.reset_phrase()
+	if not $Story.visible:
+		_show_room($Adult if role == Role.ADULT else $Child)
+		_refresh()
 
 func _advance() -> void:
 	line += 1
@@ -115,8 +145,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_ESCAPE and room != null:
 		$Feedback.dismiss()
-		_select_player(role + 1)
-		$Menu.visible = not $Menu.visible
+		if $Menu.visible:
+			_resume()
+		else:
+			_select_player(role + 1)
+			$Menu.show()
 		get_viewport().set_input_as_handled()
 		return
 	if $Menu.visible:
@@ -136,7 +169,7 @@ func _click(action: String, target := Rect2()) -> void:
 			"one": _select_player(1)
 			"two": _select_player(2)
 			"play": main(player_number)
-			"resume": $Menu.hide()
+			"resume": _resume()
 		return
 	if $Story.visible:
 		if action == "continue": _advance()
@@ -148,42 +181,60 @@ func _click(action: String, target := Rect2()) -> void:
 			wall = wrapi(wall + (1 if action == "right" else -1), 0, room.get_child_count())
 			_show_room(room)
 		"close":
+			$Inspect/Music.stop_audio()
+			progress.reset_phrase()
 			$Inspect.hide()
-		"missing_key":
-			reason = "Хөгжмийн нэг товч дутуу байна."
+		"listen":
+			if adult and progress.computer and $Inspect.visible and $Inspect.page == "pc":
+				_submit("listen")
+				$Inspect/Music.play_recording($Inspect/Recording)
+		"insert_cross", "insert_ring":
+			if $Inspect.visible and $Inspect.page == "compartment":
+				reason = _submit(action)
+		"take_cross", "key":
+			if $Inspect.visible and $Inspect.page == ("music" if action == "take_cross" else "compartment"):
+				reason = _submit(action)
 		"pillow":
 			pillow_open = not pillow_open
-		"child_window":
-			# The standalone child view never alters the adult clock or PIN puzzle.
-			if not progress.night:
-				child_night = not child_night
+		"battery":
+			if adult and $Inspect.visible:
+				progress.take_battery($Inspect.page)
+		"digital_clock":
+			if progress.clock_powered:
+				$Inspect.open_detail(action, $Adult/Bedroom/Clock, progress, room.modulate)
+			else:
+				reason = _submit(action)
 		"plant":
 			$Inspect.open_detail(action, $Child/Bedroom/Plant, progress)
+		"mirror":
+			$Inspect.open_detail(action, room.get_node("Exit/Mirror"), progress, room.modulate)
 		"study_board", "study_photo":
 			var source := $Child/Study/Board if action == "study_board" else $Child/Study/PhotoFrame
 			$Inspect.open_detail(action, source, progress)
-		"clock", "window", "diary", "pc", "music", "drawer", "desk_upper", "desk_lower", "case", "compartment", "note_hint":
+		"window", "diary", "pc", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "case", "compartment", "note_hint":
 			reason = $Inspect.blocked_reason(action, progress, adult)
 			if reason.is_empty():
 				if action == "note_hint":
 					_submit("remember")
 				$Inspect.open_page(action, progress, adult)
-		"hour", "minute":
-			if $Inspect.visible:
+		"clock", "hour", "minute":
+			if not $Inspect.visible:
+				$Inspect.open_page("clock", progress, false)
+				$Child/Bedroom/Clock.hide()
+				$Inspect.visibility_changed.connect($Child/Bedroom/Clock.show, CONNECT_ONE_SHOT)
+			elif $Inspect.page == "clock" and action != "clock" and not progress.night:
 				reason = _submit(action)
-			elif adult:
-				$Inspect.open_page("clock", progress, true)
-			else:
-				reason = "Цаг зогсчихож."
+				if progress.night:
+					$Inspect.hide()
 		"poster":
 			if not progress.light:
 				reason = "Зураг дээрх бичиг бүдэг байна."
 		"door":
-			if adult and progress.key:
-				if $Adult/Exit/Lock.visible:
-					$Adult/Exit/Lock.hide()
+			if progress.key:
+				if room.get_node("Exit/Lock").visible:
+					room.get_node("Exit/Lock").hide()
 					door_tween = create_tween()
-					door_tween.tween_property($Adult/Exit/Door, "scale:x", 0.12, 0.48)
+					door_tween.tween_property(room.get_node("Exit/Door"), "scale:x", 0.12, 0.48)
 			else:
 				reason = "Хаалга түгжээтэй байна."
 		_:
@@ -221,23 +272,22 @@ func _refresh() -> void:
 	var adult := role == Role.ADULT
 	var s := progress
 	$HUD.visible = not $Inspect.visible
-	$Inventory/Reed.visible = not adult and s.reed
-	$Inventory/Battery.visible = adult and s.battery
+	$Inventory/Cross.visible = s.cross_taken and not s.cross_set
+	$Inventory/Ring.visible = s.ring_taken and not s.ring_set
+	$Inventory/Battery.visible = adult and s.battery_count() > 0
+	$Inventory/SpareBattery.visible = adult and s.battery_count() > 1
 	$Inventory/Torch.visible = adult and s.torch
-	$Inventory/Key.visible = adult and s.key
+	$Inventory/Key.visible = s.key
 	for i in Progress.MISSING_BOOKS:
 		var item := $Inventory.get_node("Book%d" % i) as TextureButton
 		item.visible = not adult and i in s.carried_books
 		item.modulate = Color.WHITE if i == s.held_book else Color(0.72, 0.72, 0.72)
 		item.custom_minimum_size.y = 64 if i == s.held_book else 48
 		item.size_flags_vertical = Control.SIZE_SHRINK_END
-	$Inventory.visible = (s.battery or s.torch or s.key) if adult else (s.reed or not s.carried_books.is_empty())
+	$Inventory.visible = $Inventory.get_children().any(func(item): return item.visible)
 	if adult:
-		$Adult/Bedroom/Pillow.position.x = 362 if pillow_open else 223
-		$Adult/Bedroom/Clock/Hour.rotation_degrees = s.hour * 30
-		$Adult/Bedroom/Clock/Minute.rotation_degrees = s.tick * 30
-		$Adult/Study/Night.visible = s.night
-		$Adult/Study/Day.visible = not s.night
+		$Adult/Bedroom/Pillow.position = Vector2(355, 443) if pillow_open else Vector2(193, 482)
+		$Adult/Bedroom/Clock/Display.visible = s.clock_powered
 		$Adult/Library/Torch.visible = s.torch
 		$Adult/Library/Torch.modulate = Color(1.4, 1.35, 1.2) if s.light else Color.WHITE
 		var raised: int = Progress.BOOK_LINK[s.book] if s.book >= 0 else -1
@@ -245,11 +295,11 @@ func _refresh() -> void:
 			$Adult/Library.get_node("Book%d" % i).position.y = 178 if i == raised else 202
 	else:
 		$Child/Bedroom/Pillow.position = Vector2(358, 436) if pillow_open else Vector2(198, 475)
-		$Child/Bedroom/Reed.visible = pillow_open and not s.reed
 		$Child/Library.refresh(s)
-		var night := s.night or child_night
-		$Child/Study/Day.visible = not night
-		$Child/Study/Night.visible = night
-		$Child/Study/Backdrop.modulate = Color(0.82, 0.84, 0.97) if night else Color.WHITE
+		$Child/Bedroom/Clock/Hour.rotation_degrees = s.hour_angle()
+		$Child/Bedroom/Clock/Minute.rotation_degrees = s.tick * 30
+		$Child.modulate = Color(0.53, 0.63, 0.88) if s.night else Color.WHITE
+		$Child/Study/Day.visible = not s.night
+		$Child/Study/Night.visible = s.night
 	if $Inspect.visible:
 		$Inspect.show_page($Inspect.page, s, adult)

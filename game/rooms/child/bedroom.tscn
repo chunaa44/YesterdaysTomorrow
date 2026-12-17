@@ -2,13 +2,10 @@
 
 [ext_resource type="Texture2D" path="res://assets/child/door/background.png" id="wall"]
 [ext_resource type="Texture2D" path="res://assets/child/bedroom/single_bed.png" id="single_bed"]
-[ext_resource type="Texture2D" path="res://assets/items/reed.svg" id="reed"]
 [ext_resource type="Texture2D" path="res://assets/child/bedroom/pillow.png" id="pillow"]
 [ext_resource type="Texture2D" path="res://assets/child/bedroom/nightstand.png" id="nightstand"]
 [ext_resource type="PackedScene" path="res://rooms/child/plant.tscn" id="plant"]
-[ext_resource type="Texture2D" path="res://assets/child/bedroom/clock_face.svg" id="clock_face"]
-[ext_resource type="Texture2D" path="res://assets/child/bedroom/clock_hour.svg" id="clock_hour"]
-[ext_resource type="Texture2D" path="res://assets/child/bedroom/clock_minute.svg" id="clock_minute"]
+[ext_resource type="PackedScene" path="res://puzzles/clock.tscn" id="clock"]
 
 [sub_resource type="AtlasTexture" id="drawer"]
 atlas = ExtResource("nightstand")
@@ -41,21 +38,6 @@ offset_bottom = 672.0
 mouse_filter = 2
 texture = ExtResource("single_bed")
 expand_mode = 1
-
-[node name="Reed" type="TextureButton" parent="." unique_id=1826250022 groups=["interact"]]
-visible = false
-layout_mode = 0
-offset_left = 288.0
-offset_top = 519.0
-offset_right = 314.0
-offset_bottom = 572.0
-rotation = 1.5707964
-focus_mode = 0
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("reed")
-ignore_texture_size = true
-stretch_mode = 0
-metadata/intent = "reed"
 
 [node name="Pillow" type="TextureButton" parent="." unique_id=360653211 groups=["interact"]]
 layout_mode = 0
@@ -100,63 +82,10 @@ offset_top = 289.0
 offset_right = 1047.0
 offset_bottom = 472.0
 
-[node name="Clock" type="Control" parent="." unique_id=853551415]
+[node name="Clock" parent="." unique_id=853551415 instance=ExtResource("clock")]
 layout_mode = 0
 offset_left = 889.0
 offset_top = 66.0
 offset_right = 1061.0
 offset_bottom = 238.0
 mouse_filter = 2
-
-[node name="Face" type="TextureButton" parent="Clock" groups=["interact"]]
-layout_mode = 0
-offset_right = 172.0
-offset_bottom = 172.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("clock_face")
-metadata/intent = "clock"
-
-[node name="Hour" type="TextureButton" parent="Clock" groups=["interact"]]
-layout_mode = 0
-offset_left = 76.0
-offset_top = 48.0
-offset_right = 96.0
-offset_bottom = 92.0
-rotation = 0.5235988
-pivot_offset = Vector2(10, 38)
-focus_mode = 0
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("clock_hour")
-metadata/intent = "hour"
-
-[node name="Minute" type="TextureButton" parent="Clock" groups=["interact"]]
-layout_mode = 0
-offset_left = 76.0
-offset_top = 28.0
-offset_right = 96.0
-offset_bottom = 92.0
-rotation = 1.5707964
-pivot_offset = Vector2(10, 58)
-focus_mode = 0
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("clock_minute")
-metadata/intent = "minute"
-
-[node name="Pin" type="ColorRect" parent="Clock"]
-layout_mode = 0
-offset_left = 78.0
-offset_top = 78.0
-offset_right = 94.0
-offset_bottom = 94.0
-mouse_filter = 2
-color = Color(0.224, 0.106, 0.165, 1)
-
-[node name="Center" type="ColorRect" parent="Clock/Pin"]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 12.0
-offset_bottom = 12.0
-mouse_filter = 2
-color = Color(1, 0.72, 0.26, 1)

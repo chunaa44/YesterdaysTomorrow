@@ -4,7 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/child/door/frame.png" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/child/door/door.png" id="door"]
 [ext_resource type="Texture2D" path="res://assets/child/door/lock.png" id="lock"]
-[ext_resource type="Texture2D" path="res://assets/child/door/poster.png" id="poster"]
+[ext_resource type="Texture2D" path="res://assets/child/door/mirror.png" id="mirror"]
+[ext_resource type="Texture2D" path="res://assets/child/door/mirror_reflection.png" id="reflection"]
 [ext_resource type="Texture2D" path="res://assets/child/door/cabinet.png" id="cabinet"]
 [ext_resource type="Texture2D" path="res://assets/child/door/drawer.png" id="drawer"]
 
@@ -57,17 +58,28 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "door"
 
-[node name="Photo" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 236
-offset_top = 214
-offset_right = 480
-offset_bottom = 396
+[node name="Mirror" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 265
+offset_top = 133
+offset_right = 451
+offset_bottom = 420
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("poster")
+texture_normal = ExtResource("mirror")
 ignore_texture_size = true
 stretch_mode = 0
-metadata/intent = "poster"
+metadata/intent = "mirror"
+
+[node name="Reflection" type="TextureRect" parent="Mirror"]
+visible = false
+layout_mode = 0
+offset_left = 37
+offset_top = 132
+offset_right = 149
+offset_bottom = 260
+mouse_filter = 2
+texture = ExtResource("reflection")
+expand_mode = 1
 
 [node name="Cabinet" type="TextureRect" parent="."]
 offset_left = 230

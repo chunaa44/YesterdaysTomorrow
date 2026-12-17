@@ -84,7 +84,7 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("window")
 ignore_texture_size = true
 stretch_mode = 0
-metadata/intent = "child_window"
+metadata/intent = "window"
 
 [node name="Desk" type="TextureRect" parent="." unique_id=1839190379]
 layout_mode = 0
