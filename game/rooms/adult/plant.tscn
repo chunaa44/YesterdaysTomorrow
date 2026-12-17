@@ -1,48 +1,54 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmf0vs2i3abia"]
 
-[ext_resource type="Texture2D" path="res://assets/adult/library/stem.png" id="stem"]
-[ext_resource type="Texture2D" path="res://assets/adult/library/pot.png" id="pot"]
-[ext_resource type="Texture2D" path="res://assets/adult/library/leaf_left.png" id="leaf_left"]
-[ext_resource type="Texture2D" path="res://assets/adult/library/leaf_right.png" id="leaf_right"]
+[ext_resource type="Texture2D" uid="uid://dhipetemgchub" path="res://assets/adult/library/leaf_left.png" id="leaf_left"]
+[ext_resource type="Texture2D" uid="uid://cusmjbxbc3ljx" path="res://assets/adult/library/leaf_right.png" id="leaf_right"]
+[ext_resource type="Texture2D" uid="uid://blaopcttr2om" path="res://assets/adult/library/pot.png" id="pot"]
+[ext_resource type="Texture2D" uid="uid://bnt0mnlajo2y0" path="res://assets/adult/library/stem.png" id="stem"]
 
-[node name="Plant" type="Control"]
+[node name="Plant" type="Control" unique_id=739423175]
 texture_filter = 1
-offset_right = 88
-offset_bottom = 104
+layout_mode = 3
+anchors_preset = 0
+offset_right = 88.0
+offset_bottom = 104.0
 mouse_filter = 2
 
-[node name="Stem" type="TextureRect" parent="."]
-offset_left = 40
-offset_top = 30
-offset_right = 48
-offset_bottom = 66
+[node name="Stem" type="TextureRect" parent="." unique_id=1732012170]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 30.0
+offset_right = 48.0
+offset_bottom = 66.0
 mouse_filter = 2
 texture = ExtResource("stem")
 expand_mode = 1
 
-[node name="LeafLeft" type="TextureRect" parent="."]
-offset_left = 0
-offset_top = 0
-offset_right = 43
-offset_bottom = 40
+[node name="LeafLeft" type="TextureRect" parent="." unique_id=1104066328]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 23.0
+offset_right = 43.0
+offset_bottom = 40.0
 mouse_filter = 2
 texture = ExtResource("leaf_left")
 expand_mode = 1
 
-[node name="LeafRight" type="TextureRect" parent="."]
-offset_left = 45
-offset_top = 0
-offset_right = 88
-offset_bottom = 40
+[node name="LeafRight" type="TextureRect" parent="." unique_id=1106488610]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 33.0
+offset_right = 66.0
+offset_bottom = 49.0
 mouse_filter = 2
 texture = ExtResource("leaf_right")
 expand_mode = 1
 
-[node name="Pot" type="TextureRect" parent="."]
-offset_left = 16
-offset_top = 62
-offset_right = 72
-offset_bottom = 104
+[node name="Pot" type="TextureRect" parent="." unique_id=2010162028]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 62.0
+offset_right = 72.0
+offset_bottom = 104.0
 mouse_filter = 2
 texture = ExtResource("pot")
 expand_mode = 1
