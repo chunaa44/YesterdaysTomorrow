@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/pot.png" id="pot"]
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/stem.png" id="stem"]
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/leaf_top_left.png" id="leaf_top_left"]
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/leaf_top_right.png" id="leaf_top_right"]
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/leaf_left.png" id="leaf_left"]
+[ext_resource type="Texture2D" path="res://assets/child/bedroom/leaf_right.png" id="leaf_right"]
+
+[node name="Plant" type="TextureButton" groups=["interact"]]
+texture_filter = 1
+offset_right = 144.0
+offset_bottom = 183.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+metadata/intent = "plant"
+
+[node name="Stem" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 45.0
+offset_right = 80.0
+offset_bottom = 126.0
+mouse_filter = 2
+texture = ExtResource("stem")
+expand_mode = 1
+
+[node name="TopLeft" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 0.0
+offset_right = 69.0
+offset_bottom = 55.0
+mouse_filter = 2
+texture = ExtResource("leaf_top_left")
+expand_mode = 1
+
+[node name="TopRight" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 0.0
+offset_right = 133.0
+offset_bottom = 54.0
+mouse_filter = 2
+texture = ExtResource("leaf_top_right")
+expand_mode = 1
+
+[node name="LeafLeft" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 61.0
+offset_right = 66.0
+offset_bottom = 104.0
+mouse_filter = 2
+texture = ExtResource("leaf_left")
+expand_mode = 1
+
+[node name="LeafRight" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 60.0
+offset_right = 144.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("leaf_right")
+expand_mode = 1
+
+[node name="Pot" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 123.0
+offset_right = 116.0
+offset_bottom = 183.0
+mouse_filter = 2
+texture = ExtResource("pot")
+expand_mode = 1

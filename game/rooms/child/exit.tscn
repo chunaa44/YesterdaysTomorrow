@@ -1,98 +1,91 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://rooms/backdrop.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://assets/door/frame.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/door/panel.svg" id="3"]
-[ext_resource type="Texture2D" path="res://assets/door/lock.svg" id="4"]
-[ext_resource type="Texture2D" path="res://assets/door/rocket.svg" id="5"]
-[ext_resource type="Texture2D" path="res://assets/room/cabinet.svg" id="6"]
-[ext_resource type="Texture2D" path="res://assets/room/drawer.svg" id="7"]
-[ext_resource type="Texture2D" path="res://assets/room/fern.svg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/child/door/background.png" id="background"]
+[ext_resource type="Texture2D" path="res://assets/child/door/frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/child/door/door.png" id="door"]
+[ext_resource type="Texture2D" path="res://assets/child/door/lock.png" id="lock"]
+[ext_resource type="Texture2D" path="res://assets/child/door/poster.png" id="poster"]
+[ext_resource type="Texture2D" path="res://assets/child/door/cabinet.png" id="cabinet"]
+[ext_resource type="Texture2D" path="res://assets/child/door/drawer.png" id="drawer"]
 
 [node name="Exit" type="Control"]
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+texture_filter = 1
+
+[node name="Backdrop" type="TextureRect" parent="."]
 offset_left = 0
 offset_top = 0
 offset_right = 1280
 offset_bottom = 720
 mouse_filter = 2
-
-
-[node name="Backdrop" instance=ExtResource("1") parent="."]
-
+texture = ExtResource("background")
+expand_mode = 1
 
 [node name="Frame" type="TextureRect" parent="."]
-offset_left = 605
-offset_top = 146
-offset_right = 917
-offset_bottom = 586
+offset_left = 629
+offset_top = 73
+offset_right = 990
+offset_bottom = 671
 mouse_filter = 2
+texture = ExtResource("frame")
 expand_mode = 1
-texture = ExtResource("2")
-
 
 [node name="Door" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 629
-offset_top = 171
-offset_right = 893
-offset_bottom = 583
+offset_left = 665
+offset_top = 103
+offset_right = 952
+offset_bottom = 671
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "door"
+texture_normal = ExtResource("door")
 ignore_texture_size = true
-texture_normal = ExtResource("3")
-pivot_offset = Vector2(264, 206)
+stretch_mode = 0
+pivot_offset = Vector2(287, 284)
+metadata/intent = "door"
 
 [node name="Lock" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 652
-offset_top = 351
-offset_right = 692
-offset_bottom = 411
+offset_left = 665
+offset_top = 353
+offset_right = 717
+offset_bottom = 425
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "door"
+texture_normal = ExtResource("lock")
 ignore_texture_size = true
-texture_normal = ExtResource("4")
-
+stretch_mode = 0
+metadata/intent = "door"
 
 [node name="Photo" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 230
-offset_top = 175
-offset_right = 446
-offset_bottom = 351
+offset_left = 236
+offset_top = 214
+offset_right = 480
+offset_bottom = 396
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "poster"
+texture_normal = ExtResource("poster")
 ignore_texture_size = true
-texture_normal = ExtResource("5")
-
+stretch_mode = 0
+metadata/intent = "poster"
 
 [node name="Cabinet" type="TextureRect" parent="."]
-offset_left = 267
-offset_top = 458
-offset_right = 411
-offset_bottom = 590
+offset_left = 230
+offset_top = 470
+offset_right = 486
+offset_bottom = 672
 mouse_filter = 2
+texture = ExtResource("cabinet")
 expand_mode = 1
-texture = ExtResource("6")
-
 
 [node name="Drawer" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 283
-offset_top = 480
-offset_right = 395
-offset_bottom = 536
+offset_left = 259
+offset_top = 504
+offset_right = 457
+offset_bottom = 617
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "compartment"
+texture_normal = ExtResource("drawer")
 ignore_texture_size = true
-texture_normal = ExtResource("7")
-
-
-[node name="Fern" type="TextureRect" parent="."]
-offset_left = 975
-offset_top = 438
-offset_right = 1127
-offset_bottom = 590
-mouse_filter = 2
-expand_mode = 1
-texture = ExtResource("9")
+stretch_mode = 0
+metadata/intent = "compartment"

@@ -7,6 +7,12 @@ const MELODY := [2, 0, 3, 1]
 const COLORS := ["Улаан", "Шар", "Ногоон", "Цэнхэр"]
 const BOOK_LINK := [2, 0, 3, 1]
 const BOOK_ORDER := [1, 3, 0, 2]
+const MISSING_BOOKS := {2: "case", 5: "desk_lower"}
+
+var carried_books: Array[int] = []
+var returned_books: Array[int] = []
+var held_book := -1
+var raised_spine := -1
 
 var hour := 1
 var tick := 3
@@ -24,6 +30,27 @@ var light := false
 var remembered := false
 var lifted := false
 var key := false
+
+func shelf_complete() -> bool:
+	return returned_books.size() == MISSING_BOOKS.size()
+
+func take_book(page: String, index: int) -> void:
+	if MISSING_BOOKS.get(index) != page or index in returned_books or index in carried_books:
+		return
+	carried_books.append(index)
+	held_book = index
+
+func place_book(slot: int) -> String:
+	if slot not in MISSING_BOOKS or slot in returned_books:
+		return ""
+	if held_book not in carried_books:
+		return "Энд ном дутуу байна."
+	if held_book != slot:
+		return "Энэ ном энд таарахгүй байна."
+	carried_books.erase(slot)
+	returned_books.append(slot)
+	held_book = -1 if carried_books.is_empty() else carried_books[0]
+	return ""
 
 func apply(adult: bool, action: String, index: int = 0) -> String:
 	match action:
@@ -62,19 +89,26 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 			notes += 1
 			music = notes == MELODY.size()
 		"book":
-			if torch or index not in range(4):
+			if torch:
+				return ""
+			if not adult:
+				if index not in range(8) or not shelf_complete() or not music:
+					return ""
+				raised_spine = index
+				book = index % COLORS.size()
 				return ""
 			if not music:
 				return "Ном гацчихаж."
-			if not adult:
-				book = index
-			elif book == -1 or BOOK_LINK[book] != index:
+			if index not in range(4):
+				return ""
+			if book == -1 or BOOK_LINK[book] != index:
 				return "Ном сугарахгүй байна."
 			elif BOOK_ORDER[locks] != index:
 				return "Түгжээ тайлагдсангүй."
 			else:
 				locks += 1
 				book = -1
+				raised_spine = -1
 				torch = locks == BOOK_ORDER.size()
 		"torch":
 			if adult and torch:

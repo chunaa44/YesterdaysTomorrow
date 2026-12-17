@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/door/rocket.svg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/items/key.svg" id="4"]
 [ext_resource type="Texture2D" path="res://assets/room/drawer.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/child/library/book_green.png" id="green"]
+[ext_resource type="Texture2D" path="res://assets/child/library/lower_yellow.png" id="yellow"]
 
 [node name="Container" type="Control"]
 offset_left = 0
@@ -163,6 +165,32 @@ offset_bottom = 415
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("1")
+
+[node name="Book2" type="TextureButton" parent="Tray" groups=["interact"]]
+visible = false
+offset_left = 436
+offset_top = 300
+offset_right = 496
+offset_bottom = 438
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("green")
+ignore_texture_size = true
+stretch_mode = 0
+metadata/intent = "take2"
+
+[node name="Book5" type="TextureButton" parent="Tray" groups=["interact"]]
+visible = false
+offset_left = 613
+offset_top = 300
+offset_right = 667
+offset_bottom = 438
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("yellow")
+ignore_texture_size = true
+stretch_mode = 0
+metadata/intent = "take5"
 
 [node name="Battery" type="TextureButton" parent="Tray" groups=["interact"]]
 offset_left = 673
