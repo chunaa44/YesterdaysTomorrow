@@ -62,7 +62,11 @@ func apply(progress: Object, changes: Dictionary) -> void:
 		var value = changes[key]
 		if typeof(current) == TYPE_INT:
 			value = int(value)  # JSON turns every number into a float
-		progress.set(key, value)
+		if typeof(current) == TYPE_ARRAY:
+			current.assign(value)  # set() cannot fill a typed array
+			value = current.duplicate()
+		else:
+			progress.set(key, value)
 		last[key] = value
 
 
@@ -70,7 +74,10 @@ func snapshot(progress: Object) -> Dictionary:
 	var result := {}
 	for property in progress.get_property_list():
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			result[property["name"]] = progress.get(property["name"])
+			var value = progress.get(property["name"])
+			if typeof(value) == TYPE_ARRAY:
+				value = value.duplicate()  # a copy, so push() can see later changes
+			result[property["name"]] = value
 	return result
 
 
