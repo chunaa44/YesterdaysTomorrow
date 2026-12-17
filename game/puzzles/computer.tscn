@@ -1,143 +1,178 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://puzzles/computer.gd" id="computer"]
+[ext_resource type="Script" path="res://puzzles/recording.gd" id="recording"]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+bg_color = Color(0.129, 0.235, 0.384, 1)
+border_width_bottom = 4
+border_color = Color(0.286, 0.404, 0.549, 1)
+corner_detail = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.188, 0.329, 0.490, 1)
+border_width_bottom = 4
+border_color = Color(0.576, 0.937, 0.855, 1)
+corner_detail = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(0.259, 0.396, 0.459, 1)
+border_width_bottom = 4
+border_color = Color(1.000, 0.882, 0.604, 1)
+corner_detail = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="Theme" id="keys"]
+Button/styles/normal = SubResource("normal")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
+Button/font_sizes/font_size = 26
 
 [node name="Computer" type="Control"]
+offset_left = 160
+offset_top = 61
+offset_right = 1120
+offset_bottom = 601
+texture_filter = 1
+script = ExtResource("computer")
+
+[node name="Keypad" type="Control" parent="."]
+offset_left = 310
+offset_top = 199
+offset_right = 650
+offset_bottom = 477
+theme = SubResource("keys")
+mouse_filter = 2
+
+[node name="Digit1" type="Button" parent="Keypad" groups=["interact"]]
 offset_left = 0
 offset_top = 0
-offset_right = 1280
-offset_bottom = 720
-mouse_filter = 2
-
-
-[node name="Display" type="Label" parent="."]
-offset_left = 220
-offset_top = 191
-offset_right = 1060
-offset_bottom = 284
-mouse_filter = 2
-text = "_  _  _  _"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(1, 0.8, 0.49, 1)
-
-[node name="Digit0" type="Button" parent="." groups=["interact"]]
-offset_left = 394
-offset_top = 300
-offset_right = 478
-offset_bottom = 364
+offset_right = 108
+offset_bottom = 60
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit0"
-text = "0"
-theme_override_font_sizes/font_size = 26
-
-[node name="Digit1" type="Button" parent="." groups=["interact"]]
-offset_left = 496
-offset_top = 300
-offset_right = 580
-offset_bottom = 364
-focus_mode = 0
-mouse_default_cursor_shape = 2
-metadata/intent = "digit1"
 text = "1"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit1"
 
-[node name="Digit2" type="Button" parent="." groups=["interact"]]
-offset_left = 598
-offset_top = 300
-offset_right = 682
-offset_bottom = 364
+[node name="Digit2" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 116
+offset_top = 0
+offset_right = 224
+offset_bottom = 60
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit2"
 text = "2"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit2"
 
-[node name="Digit3" type="Button" parent="." groups=["interact"]]
-offset_left = 700
-offset_top = 300
-offset_right = 784
-offset_bottom = 364
+[node name="Digit3" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 232
+offset_top = 0
+offset_right = 340
+offset_bottom = 60
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit3"
 text = "3"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit3"
 
-[node name="Digit4" type="Button" parent="." groups=["interact"]]
-offset_left = 802
-offset_top = 300
-offset_right = 886
-offset_bottom = 364
+[node name="Digit4" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 0
+offset_top = 72
+offset_right = 108
+offset_bottom = 132
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit4"
 text = "4"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit4"
 
-[node name="Digit5" type="Button" parent="." groups=["interact"]]
-offset_left = 394
-offset_top = 379
-offset_right = 478
-offset_bottom = 443
+[node name="Digit5" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 116
+offset_top = 72
+offset_right = 224
+offset_bottom = 132
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit5"
 text = "5"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit5"
 
-[node name="Digit6" type="Button" parent="." groups=["interact"]]
-offset_left = 496
-offset_top = 379
-offset_right = 580
-offset_bottom = 443
+[node name="Digit6" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 232
+offset_top = 72
+offset_right = 340
+offset_bottom = 132
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit6"
 text = "6"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit6"
 
-[node name="Digit7" type="Button" parent="." groups=["interact"]]
-offset_left = 598
-offset_top = 379
-offset_right = 682
-offset_bottom = 443
+[node name="Digit7" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 0
+offset_top = 144
+offset_right = 108
+offset_bottom = 204
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit7"
 text = "7"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit7"
 
-[node name="Digit8" type="Button" parent="." groups=["interact"]]
-offset_left = 700
-offset_top = 379
-offset_right = 784
-offset_bottom = 443
+[node name="Digit8" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 116
+offset_top = 144
+offset_right = 224
+offset_bottom = 204
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit8"
 text = "8"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit8"
 
-[node name="Digit9" type="Button" parent="." groups=["interact"]]
-offset_left = 802
-offset_top = 379
-offset_right = 886
-offset_bottom = 443
+[node name="Digit9" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 232
+offset_top = 144
+offset_right = 340
+offset_bottom = 204
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "digit9"
 text = "9"
-theme_override_font_sizes/font_size = 26
+metadata/intent = "digit9"
 
-[node name="Clear" type="Button" parent="." groups=["interact"]]
-offset_left = 526
-offset_top = 465
-offset_right = 754
-offset_bottom = 514
+[node name="Digit0" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 0
+offset_top = 216
+offset_right = 224
+offset_bottom = 276
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "clear"
-text = "Арилгах"
-theme_override_font_sizes/font_size = 21
+text = "0"
+metadata/intent = "digit0"
+
+[node name="Clear" type="Button" parent="Keypad" groups=["interact"]]
+offset_left = 232
+offset_top = 216
+offset_right = 340
+offset_bottom = 276
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "←"
+metadata/intent = "backspace"
+
+[node name="Recording" type="Button" parent="." groups=["interact"]]
+visible = false
+offset_left = 230
+offset_top = 302
+offset_right = 730
+offset_bottom = 434
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("recording")
+metadata/intent = "listen"
