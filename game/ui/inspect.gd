@@ -44,18 +44,19 @@ func open_page(id: String, s: Progress, adult: bool) -> void:
 		return
 	if opening:
 		opening.kill()
-	$Container/Tray.position.y = -56
-	$Container/Lid.pivot_offset = Vector2(640, 245)
-	$Container/Lid.scale.y = 0.05
+	var body: Control = $Container/AdultChest if $Container/AdultChest.visible else $Container
+	var tray: Control = body.get_node("Tray")
+	var lid: Control = body.get_node("Lid")
 	opening = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	opening.tween_property($Container/Tray, "position:y", 0.0, 0.24)
-	opening.tween_property($Container/Lid, "scale:y", 1.0, 0.24)
+	opening.tween_property(tray, "position:y", 0.0, 0.24).from(-56.0)
+	if lid.visible:
+		lid.pivot_offset = Vector2(640, 245)
+		opening.tween_property(lid, "scale:y", 1.0, 0.24).from(0.05)
 
 func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
-	var desk_drawer := id in ["desk_upper", "desk_lower"]
-	var tray := desk_drawer or id in ["drawer", "nightstand", "compartment", "case"]
+	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
 	$Detail.visible = id in ["study_board", "study_photo", "plant", "mirror", "digital_clock"]
 	$Shade.color.a = 0.34 if tray or id in ["mirror", "clock", "digital_clock", "pc"] else 0.62
 	$Card.visible = not tray and not $Detail.visible and id not in ["music", "clock", "pc"]
@@ -72,12 +73,14 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	if $Music.visible:
 		$Music.refresh(s)
 	$Container.visible = tray
-	$Container.modulate = Color(0.62, 0.78, 1.14) if adult and id in ["compartment", "nightstand", "drawer"] else Color.WHITE
-	$Container/Tray/Papers.visible = not desk_drawer and adult and id not in ["compartment", "nightstand"]
+	var adult_chest := adult and id == "case"
+	$Container/AdultChest.visible = adult_chest
+	$Container/Tray.visible = not adult_chest
+	$Container.modulate = Color(0.62, 0.78, 1.14) if adult and not adult_chest else Color.WHITE
 	for index in Progress.MISSING_BOOKS:
 		var available: bool = not adult and id == Progress.MISSING_BOOKS[index]
 		$Container/Tray.get_node("Book%d" % index).visible = available and index not in s.carried_books and index not in s.returned_books
-	$Container/Lid.visible = id == "case"
+	$Container/Lid.visible = id == "case" and not adult
 	$Container/Tray/Battery.visible = adult and id in ["drawer", "nightstand"] and id not in s.battery_sources
 	$Container/Tray/Battery.position.x = 558 if id == "nightstand" else 673
 	$Container/Tray/Note.visible = id == "case" and not adult

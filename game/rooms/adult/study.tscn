@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://cil5hiwm43ydt"]
 
-[ext_resource type="Texture2D" path="res://assets/adult/door/background.png" id="wall"]
-[ext_resource type="Texture2D" path="res://assets/adult/study/window.png" id="window"]
-[ext_resource type="Texture2D" path="res://assets/adult/study/pinboard.png" id="board"]
-[ext_resource type="Texture2D" path="res://assets/adult/study/writing_desk.png" id="desk"]
-[ext_resource type="Texture2D" path="res://assets/adult/study/laptop.png" id="laptop"]
-[ext_resource type="Texture2D" path="res://assets/adult/study/wallpaper.png" id="wallpaper"]
+[ext_resource type="Texture2D" uid="uid://dnvlcnclgelsv" path="res://assets/adult/study/pinboard.png" id="board"]
+[ext_resource type="Texture2D" uid="uid://dpbgex6jgvffa" path="res://assets/adult/study/writing_desk.png" id="desk"]
+[ext_resource type="Texture2D" uid="uid://bmswo783fir1r" path="res://assets/adult/study/laptop.png" id="laptop"]
+[ext_resource type="Texture2D" uid="uid://dsvwmrxmbjnin" path="res://assets/adult/door/background.png" id="wall"]
+[ext_resource type="Texture2D" uid="uid://p57en7je6otg" path="res://assets/adult/study/wallpaper.png" id="wallpaper"]
+[ext_resource type="Texture2D" uid="uid://brsyryotwnyfn" path="res://assets/adult/study/window.png" id="window"]
 
 [sub_resource type="AtlasTexture" id="upper"]
 atlas = ExtResource("desk")
@@ -15,33 +15,38 @@ region = Rect2(1260, 58, 370, 132)
 atlas = ExtResource("desk")
 region = Rect2(1260, 205, 370, 127)
 
-[node name="Study" type="Control"]
+[node name="Study" type="Control" unique_id=1230434384]
 texture_filter = 1
-offset_right = 1280
-offset_bottom = 720
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
-[node name="Backdrop" type="TextureRect" parent="."]
-offset_right = 1280
-offset_bottom = 720
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1353381366]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 texture = ExtResource("wall")
 expand_mode = 1
 
-[node name="Window" type="TextureRect" parent="."]
-offset_left = 146
-offset_top = 102
-offset_right = 506
-offset_bottom = 388
+[node name="Window" type="TextureRect" parent="." unique_id=1427527311]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 102.0
+offset_right = 506.0
+offset_bottom = 388.0
 mouse_filter = 2
 texture = ExtResource("window")
 expand_mode = 1
 
-[node name="Board" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 774
-offset_top = 88
-offset_right = 1060
-offset_bottom = 374
+[node name="Board" type="TextureButton" parent="." unique_id=926459384 groups=["interact"]]
+layout_mode = 0
+offset_left = 774.0
+offset_top = 88.0
+offset_right = 1060.0
+offset_bottom = 374.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("board")
@@ -49,52 +54,58 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "study_board"
 
-[node name="Paper1" type="TextureRect" parent="Board"]
-offset_left = 78
-offset_top = 63
-offset_right = 104
-offset_bottom = 122
+[node name="Paper1" type="TextureRect" parent="Board" unique_id=2066670461]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 63.0
+offset_right = 104.0
+offset_bottom = 122.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Paper2" type="TextureRect" parent="Board"]
-offset_left = 183
-offset_top = 63
-offset_right = 209
-offset_bottom = 122
+[node name="Paper2" type="TextureRect" parent="Board" unique_id=1687200791]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 63.0
+offset_right = 209.0
+offset_bottom = 122.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Paper3" type="TextureRect" parent="Board"]
-offset_left = 78
-offset_top = 170
-offset_right = 104
-offset_bottom = 229
+[node name="Paper3" type="TextureRect" parent="Board" unique_id=709373650]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 170.0
+offset_right = 104.0
+offset_bottom = 229.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Paper4" type="TextureRect" parent="Board"]
-offset_left = 183
-offset_top = 170
-offset_right = 209
-offset_bottom = 229
+[node name="Paper4" type="TextureRect" parent="Board" unique_id=1457498597]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 170.0
+offset_right = 209.0
+offset_bottom = 229.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="Desk" type="TextureRect" parent="."]
-offset_left = 352
-offset_top = 501
-offset_right = 1136
-offset_bottom = 677
+[node name="Desk" type="TextureRect" parent="." unique_id=837713976]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 501.0
+offset_right = 1136.0
+offset_bottom = 677.0
 mouse_filter = 2
 texture = ExtResource("desk")
 expand_mode = 1
 
-[node name="Drawer" type="TextureButton" parent="Desk" groups=["interact"]]
-offset_left = 582
-offset_top = 28
-offset_right = 753
-offset_bottom = 93
+[node name="Drawer" type="TextureButton" parent="Desk" unique_id=1496507562 groups=["interact"]]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 28.0
+offset_right = 753.0
+offset_bottom = 93.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_hover = SubResource("upper")
@@ -102,23 +113,25 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "drawer"
 
-[node name="Drawer2" type="TextureButton" parent="Desk" groups=["interact"]]
-offset_left = 582
-offset_top = 101
-offset_right = 753
-offset_bottom = 163
+[node name="Drawer2" type="TextureButton" parent="Desk" unique_id=1156144341 groups=["interact"]]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 101.0
+offset_right = 753.0
+offset_bottom = 163.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_hover = SubResource("lower")
 ignore_texture_size = true
 stretch_mode = 0
-metadata/intent = "drawer"
+metadata/intent = "desk_lower"
 
-[node name="Laptop" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 520
-offset_top = 360
-offset_right = 754
-offset_bottom = 503
+[node name="Laptop" type="TextureButton" parent="." unique_id=436485339 groups=["interact"]]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 360.0
+offset_right = 754.0
+offset_bottom = 503.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("laptop")
@@ -126,11 +139,12 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "pc"
 
-[node name="Screen" type="TextureRect" parent="Laptop"]
-offset_left = 21
-offset_top = 11
-offset_right = 213
-offset_bottom = 120
+[node name="Screen" type="TextureRect" parent="Laptop" unique_id=546328153]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 11.0
+offset_right = 213.0
+offset_bottom = 120.0
 mouse_filter = 2
 texture = ExtResource("wallpaper")
 expand_mode = 1
