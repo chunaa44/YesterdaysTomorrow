@@ -1,6 +1,7 @@
 extends Control
 
 const Progress = preload("res://core/progress.gd")
+const Lobby = preload("res://ui/lobby.gd")
 const INTRO := [
 	"Хуучин өрөөндөө ороогүй ямар их удсан юм бэ…",
 	"Хаалга түгжигдчихэж.",
@@ -31,6 +32,8 @@ func _ready() -> void:
 				button.mouse_entered.connect(_hover.bind(button, true))
 				button.mouse_exited.connect(_hover.bind(button, false))
 	_select_player(player_number)
+	Net.state_received.connect(_remote)
+	add_child(Lobby.new())
 
 func _drag_battery(_point: Vector2) -> Variant:
 	if $Inspect.visible or progress.battery_count() == 0 or progress.clock_powered:
@@ -72,6 +75,11 @@ func _select_player(number: int) -> void:
 	$Menu/One.disabled = number == 1
 	$Menu/Two.disabled = number == 2
 	$Menu/Status.text = "Тоглогч %d сонгогдлоо" % number
+
+func _remote(changes: Dictionary) -> void:
+	Net.apply(progress, changes)
+	if room != null and not $Story.visible:
+		_refresh()
 
 ## Entry point. Later the lobby can supply the number instead of the menu.
 func main(number: int) -> void:
@@ -303,3 +311,4 @@ func _refresh() -> void:
 		$Child/Study/Night.visible = s.night
 	if $Inspect.visible:
 		$Inspect.show_page($Inspect.page, s, adult)
+	Net.push(progress)
