@@ -2,6 +2,7 @@ extends Control
 
 const Progress = preload("res://core/progress.gd")
 const Lobby = preload("res://ui/lobby.gd")
+const Mist = preload("res://puzzles/memory_mist.gd")
 const INTRO := [
 	"Хуучин өрөөндөө ороогүй ямар их удсан юм бэ…",
 	"Хаалга түгжигдчихэж.",
@@ -16,8 +17,20 @@ var wall := 3
 var line := 0
 var pillow_open := false
 var door_tween: Tween
+var clouds: Array[Mist] = []
 
 func _ready() -> void:
+	$Inspect/Poster.setup(self)
+	$Inspect/Poster.changed.connect(_refresh)
+	# The paper sprites are decorative. Let clicks reach the whole board.
+	for board in [$Child/Study/Board, $Adult/Study/Board]:
+		for note in board.find_children("*", "Control"):
+			if not note.has_meta("intent"):
+				note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cover($Child/Study/Notebook, Vector2(276, 105))
+	_cover($Child/Study/Board, Vector2(378, 358))
+	_cover($Child/Bedroom/Clock, Vector2(265, 226))
+	_cover($Child/Library/Toy, Vector2(295, 135))
 	for cell in [$Inventory/Battery, $Inventory/SpareBattery]:
 		cell.set_drag_forwarding(_drag_battery, Callable(), Callable())
 	$Adult/Bedroom/Clock.set_drag_forwarding(Callable(), _accept_battery, _insert_battery)
@@ -34,6 +47,11 @@ func _ready() -> void:
 	_select_player(player_number)
 	Net.state_received.connect(_remote)
 	add_child(Lobby.new())
+
+func _cover(target: Control, extent: Vector2) -> void:
+	var mist := Mist.new()
+	mist.cover(target, extent)
+	clouds.append(mist)
 
 func _drag_battery(_point: Vector2) -> Variant:
 	if $Inspect.visible or progress.battery_count() == 0 or progress.clock_powered:
@@ -227,13 +245,15 @@ func _click(action: String, target := Rect2()) -> void:
 			$Inspect.open_detail(action, $Child/Bedroom/Plant, progress)
 		"mirror":
 			$Inspect.open_detail(action, room.get_node("Exit/Mirror"), progress, room.modulate)
-		"study_board", "study_photo":
-			var source := room.get_node("Study/Board") if action == "study_board" else $Child/Study/PhotoFrame
+		"study_board":
+			var source := room.get_node("Study/Board")
 			$Inspect.open_detail(action, source, progress)
 			if adult:
 				var board := $Inspect/Detail.get_child(-1)
 				for i in Progress.BOOK_ORDER.size():
-					board.get_node("Paper%d" % (i + 1)).texture = $Adult/Library.get_node("Book%d" % Progress.BOOK_ORDER[i]).texture_normal
+					var paper := board.get_node_or_null("Paper%d" % (i + 1))
+					if paper is TextureRect:
+						paper.texture = $Adult/Library.get_node("Book%d" % Progress.BOOK_ORDER[i]).texture_normal
 		"pc":
 			$Inspect.open_page(action, progress, adult)
 			$Inspect/Computer.open_from($Adult/Study/Laptop/Screen)
@@ -253,8 +273,7 @@ func _click(action: String, target := Rect2()) -> void:
 				if progress.night:
 					$Inspect.hide()
 		"poster":
-			if not progress.light:
-				reason = "Зураг дээрх бичиг бүдэг байна."
+			$Inspect.open_page("poster", progress, adult)
 		"door":
 			if progress.key:
 				if room.get_node("Exit/Lock").visible:
@@ -300,12 +319,19 @@ func _refresh() -> void:
 	var adult := role == Role.ADULT
 	var s := progress
 	$HUD.visible = not $Inspect.visible
+	$Inspect/Poster.refresh(s, adult, $Inspect.page if $Inspect.visible else "", pillow_open)
+	for cloud in clouds:
+		cloud.restore(s.poster_done())
 	$Inventory/Cross.visible = s.cross_taken and not s.cross_set
 	$Inventory/Ring.visible = s.ring_taken and not s.ring_set
 	$Inventory/Battery.visible = adult and s.battery_count() > 0
 	$Inventory/SpareBattery.visible = adult and s.battery_count() > 1
 	$Inventory/Torch.visible = adult and s.torch
 	$Inventory/Key.visible = s.key
+	if adult and $Inspect.visible and $Inspect.page == "poster":
+		for item in $Inventory.get_children():
+			if item is TextureButton or item is TextureRect:
+				item.hide()
 	for i in Progress.MISSING_BOOKS:
 		var item := $Inventory.get_node("Book%d" % i) as TextureButton
 		item.visible = not adult and i in s.carried_books

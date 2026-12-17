@@ -20,11 +20,9 @@ layout_mode = 0
 layout_mode = 0
 
 [node name="Library" parent="." unique_id=165439495 instance=ExtResource("3")]
-visible = false
 layout_mode = 0
 
 [node name="Exit" parent="." unique_id=1957759258 instance=ExtResource("4")]
-visible = false
 anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0

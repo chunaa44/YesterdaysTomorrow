@@ -8,6 +8,11 @@ const COLORS := ["Улаан", "Шар", "Ногоон", "Цэнхэр"]
 const BOOK_LINK := [2, 0, 3, 1]
 const BOOK_ORDER := [1, 3, 0, 2]
 const MISSING_BOOKS := {2: "case", 5: "desk_lower"}
+const STAR_COUNTS := [4, 1, 5, 2, 6, 3]
+const PAPER_SOURCES := {"pillow": 4, "nightstand": 6, "desk_lower": 3, "case": 2, "compartment": 5}
+
+var found_papers: Array[int] = []
+var poster_slots: Array[int] = [0, 1, 0, 0, 0, 0]
 
 var carried_books: Array[int] = []
 var returned_books: Array[int] = []
@@ -35,6 +40,25 @@ var torch := false
 var light := false
 var remembered := false
 var key := false
+
+func poster_done() -> bool:
+	return poster_slots == STAR_COUNTS
+
+func collect_paper(source: String) -> void:
+	var number: int = PAPER_SOURCES.get(source, 0)
+	if number > 0 and number not in found_papers:
+		found_papers.append(number)
+
+func place_paper(number: int, slot: int) -> bool:
+	if slot not in range(6) or number not in found_papers or poster_done():
+		return false
+	if poster_slots[slot] in [1, number]:
+		return false
+	var origin := poster_slots.find(number)
+	if origin >= 0:
+		poster_slots[origin] = poster_slots[slot]
+	poster_slots[slot] = number
+	return true
 
 func battery_count() -> int:
 	return battery_sources.size() - int(clock_powered) - int(light)

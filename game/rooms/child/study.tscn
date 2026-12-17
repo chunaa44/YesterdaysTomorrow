@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://bkoohryo6kkf4" path="res://assets/child/study/writing_desk.png" id="desk"]
 [ext_resource type="Texture2D" uid="uid://y8qgr85gx4l" path="res://assets/child/study/night.png" id="night"]
 [ext_resource type="Texture2D" uid="uid://byadei1jpcbis" path="res://assets/child/study/closed_book.png" id="notebook"]
-[ext_resource type="Texture2D" uid="uid://7kbj6u8gqcls" path="res://assets/child/study/photo_frame.png" id="photo_frame"]
 [ext_resource type="Texture2D" uid="uid://7drxdduadgd6" path="res://assets/child/study/window.png" id="window"]
 
 [sub_resource type="Shader" id="glass"]
@@ -137,28 +136,6 @@ texture_normal = ExtResource("notebook")
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "diary"
-
-[node name="PhotoFrame" type="TextureButton" parent="." unique_id=1588466836 groups=["interact"]]
-layout_mode = 0
-offset_left = 881.0
-offset_top = 397.0
-offset_right = 1039.0
-offset_bottom = 487.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("photo_frame")
-ignore_texture_size = true
-stretch_mode = 0
-metadata/intent = "study_photo"
-
-[node name="Image" type="TextureRect" parent="PhotoFrame" unique_id=784195115]
-layout_mode = 0
-offset_left = 26.0
-offset_top = 20.0
-offset_right = 132.0
-offset_bottom = 75.0
-mouse_filter = 2
-expand_mode = 1
 
 [node name="Board" type="TextureButton" parent="." unique_id=558106124 groups=["interact"]]
 layout_mode = 0

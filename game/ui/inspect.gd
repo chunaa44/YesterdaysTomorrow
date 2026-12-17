@@ -1,6 +1,7 @@
 extends Control
 
 const Progress = preload("res://core/progress.gd")
+const Paper = preload("res://puzzles/number_paper.gd")
 var page := ""
 var opening: Tween
 
@@ -57,9 +58,10 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
 	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
-	$Detail.visible = id in ["study_board", "study_photo", "plant", "mirror", "digital_clock"]
+	$Detail.visible = id in ["study_board", "plant", "mirror", "digital_clock"]
+	$Poster.visible = id == "poster"
 	$Shade.color.a = 0.34 if tray or id in ["mirror", "clock", "digital_clock", "pc"] else 0.62
-	$Card.visible = not tray and not $Detail.visible and id not in ["music", "clock", "pc"]
+	$Card.visible = not tray and not $Detail.visible and id not in ["music", "clock", "pc", "poster"]
 	$Title.visible = $Card.visible
 	$Title.text = ""
 	$Body.text = ""
@@ -77,6 +79,10 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	$Container/AdultChest.visible = adult_chest
 	$Container/Tray.visible = not adult_chest
 	$Container.modulate = Color(0.62, 0.78, 1.14) if adult and not adult_chest else Color.WHITE
+	# Keep the backs of the numbered pieces white even under the drawer tint.
+	for item in $Container/Tray.get_children():
+		if item is Paper:
+			item.self_modulate = Color.WHITE / $Container.modulate
 	for index in Progress.MISSING_BOOKS:
 		var available: bool = not adult and id == Progress.MISSING_BOOKS[index]
 		$Container/Tray.get_node("Book%d" % index).visible = available and index not in s.carried_books and index not in s.returned_books
