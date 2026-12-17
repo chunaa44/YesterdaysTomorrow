@@ -92,9 +92,14 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 		"clear":
 			if adult:
 				digits = ""
+		"backspace":
+			if adult:
+				digits = digits.left(-1)
 		"digit":
-			if not adult or not night or computer or index not in range(10):
+			if not adult or computer or index not in range(10):
 				return ""
+			if not night:
+				return "Товчлуур идэвхгүй байна."
 			digits += str(index)
 			if digits.length() == PIN.length():
 				computer = digits == PIN

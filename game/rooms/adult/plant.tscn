@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/adult/library/stem.png" id="stem"]
+[ext_resource type="Texture2D" path="res://assets/adult/library/pot.png" id="pot"]
+[ext_resource type="Texture2D" path="res://assets/adult/library/leaf_left.png" id="leaf_left"]
+[ext_resource type="Texture2D" path="res://assets/adult/library/leaf_right.png" id="leaf_right"]
+
+[node name="Plant" type="Control"]
+texture_filter = 1
+offset_right = 88
+offset_bottom = 104
+mouse_filter = 2
+
+[node name="Stem" type="TextureRect" parent="."]
+offset_left = 40
+offset_top = 30
+offset_right = 48
+offset_bottom = 66
+mouse_filter = 2
+texture = ExtResource("stem")
+expand_mode = 1
+
+[node name="LeafLeft" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 43
+offset_bottom = 40
+mouse_filter = 2
+texture = ExtResource("leaf_left")
+expand_mode = 1
+
+[node name="LeafRight" type="TextureRect" parent="."]
+offset_left = 45
+offset_top = 0
+offset_right = 88
+offset_bottom = 40
+mouse_filter = 2
+texture = ExtResource("leaf_right")
+expand_mode = 1
+
+[node name="Pot" type="TextureRect" parent="."]
+offset_left = 16
+offset_top = 62
+offset_right = 72
+offset_bottom = 104
+mouse_filter = 2
+texture = ExtResource("pot")
+expand_mode = 1

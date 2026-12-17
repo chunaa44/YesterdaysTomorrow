@@ -160,6 +160,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif $Inspect.visible:
 		if event.keycode == KEY_DOWN:
 			_click("close")
+		elif $Inspect.page == "pc":
+			if progress.computer:
+				if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+					_click("listen")
+			elif event.keycode in [KEY_BACKSPACE, KEY_DELETE]:
+				_click("backspace")
+			elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
+				_click("digit%d" % (event.keycode - KEY_0))
+			elif event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
+				_click("digit%d" % (event.keycode - KEY_KP_0))
 	elif event.keycode in [KEY_LEFT, KEY_RIGHT]:
 		_click("left" if event.keycode == KEY_LEFT else "right")
 
@@ -187,7 +197,7 @@ func _click(action: String, target := Rect2()) -> void:
 		"listen":
 			if adult and progress.computer and $Inspect.visible and $Inspect.page == "pc":
 				_submit("listen")
-				$Inspect/Music.play_recording($Inspect/Recording)
+				$Inspect/Music.play_recording($Inspect/Computer/Recording)
 		"insert_cross", "insert_ring":
 			if $Inspect.visible and $Inspect.page == "compartment":
 				reason = _submit(action)
@@ -209,9 +219,16 @@ func _click(action: String, target := Rect2()) -> void:
 		"mirror":
 			$Inspect.open_detail(action, room.get_node("Exit/Mirror"), progress, room.modulate)
 		"study_board", "study_photo":
-			var source := $Child/Study/Board if action == "study_board" else $Child/Study/PhotoFrame
+			var source := room.get_node("Study/Board") if action == "study_board" else $Child/Study/PhotoFrame
 			$Inspect.open_detail(action, source, progress)
-		"window", "diary", "pc", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "case", "compartment", "note_hint":
+			if adult:
+				var board := $Inspect/Detail.get_child(-1)
+				for i in Progress.BOOK_ORDER.size():
+					board.get_node("Paper%d" % (i + 1)).texture = $Adult/Library.get_node("Book%d" % Progress.BOOK_ORDER[i]).texture_normal
+		"pc":
+			$Inspect.open_page(action, progress, adult)
+			$Inspect/Computer.open_from($Adult/Study/Laptop/Screen)
+		"window", "diary", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "case", "compartment", "note_hint":
 			reason = $Inspect.blocked_reason(action, progress, adult)
 			if reason.is_empty():
 				if action == "note_hint":
@@ -263,6 +280,8 @@ func _click(action: String, target := Rect2()) -> void:
 			else:
 				reason = _submit(action)
 	_refresh()
+	if $Inspect.visible and $Inspect.page == "pc":
+		target = Rect2(600, 188, 80, 1)
 	$Feedback.display(reason, target)
 
 func _submit(action: String, index := 0) -> String:
@@ -292,7 +311,7 @@ func _refresh() -> void:
 		$Adult/Library/Torch.modulate = Color(1.4, 1.35, 1.2) if s.light else Color.WHITE
 		var raised: int = Progress.BOOK_LINK[s.book] if s.book >= 0 else -1
 		for i in range(4):
-			$Adult/Library.get_node("Book%d" % i).position.y = 178 if i == raised else 202
+			$Adult/Library.get_node("Book%d" % i).position.y = 344 if i == raised else 368
 	else:
 		$Child/Bedroom/Pillow.position = Vector2(358, 436) if pillow_open else Vector2(198, 475)
 		$Child/Library.refresh(s)

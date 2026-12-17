@@ -88,10 +88,10 @@ metadata/intent = "window"
 
 [node name="Desk" type="TextureRect" parent="." unique_id=1839190379]
 layout_mode = 0
-offset_left = 275.0
-offset_top = 486.0
-offset_right = 1005.0
-offset_bottom = 693.0
+offset_left = 423.0
+offset_top = 489.0
+offset_right = 1153.0
+offset_bottom = 696.0
 mouse_filter = 2
 texture = ExtResource("desk")
 expand_mode = 1
@@ -126,9 +126,9 @@ metadata/intent = "desk_lower"
 
 [node name="Notebook" type="TextureButton" parent="." unique_id=1953311060 groups=["interact"]]
 layout_mode = 0
-offset_left = 442.0
+offset_left = 552.0
 offset_top = 445.0
-offset_right = 639.0
+offset_right = 749.0
 offset_bottom = 487.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -139,9 +139,9 @@ metadata/intent = "diary"
 
 [node name="PhotoFrame" type="TextureButton" parent="." unique_id=1588466836 groups=["interact"]]
 layout_mode = 0
-offset_left = 735.0
+offset_left = 881.0
 offset_top = 397.0
-offset_right = 893.0
+offset_right = 1039.0
 offset_bottom = 487.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
