@@ -36,15 +36,19 @@ func _build() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var center := CenterContainer.new()
+	panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 	form = VBoxContainer.new()
-	form.position = Vector2(78, 140)
-	form.custom_minimum_size = Vector2(468, 0)
-	form.add_theme_constant_override("separation", 14)
-	panel.add_child(form)
+	form.custom_minimum_size = Vector2(480, 0)
+	form.add_theme_constant_override("separation", 16)
+	center.add_child(form)
 
 	_label("Хамтдаа тоглох", 40, Color(1, 0.7961, 0.5098))
-	_label("Дүр сонгох", 18, Color(0.9137, 0.8471, 0.7412))
+	_divider()
 
+	_label("Дүр сонгох", 18, Color(0.9137, 0.8471, 0.7412))
 	var roles := HBoxContainer.new()
 	roles.add_theme_constant_override("separation", 10)
 	form.add_child(roles)
@@ -57,12 +61,14 @@ func _build() -> void:
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.pressed.connect(func(): role = entry[2])
 		roles.add_child(pick)
+	_divider()
 
 	var create := _button("Create", "Өрөө үүсгэх")
 	create.pressed.connect(_create_pressed)
 	form.add_child(create)
+	_divider()
 
-	_label("эсвэл өрөөний кодоор нэгдэх", 18, Color(0.9137, 0.8471, 0.7412))
+	_label("Өрөөний кодоор нэгдэх", 18, Color(0.9137, 0.8471, 0.7412))
 	var join_row := HBoxContainer.new()
 	join_row.add_theme_constant_override("separation", 10)
 	form.add_child(join_row)
@@ -77,12 +83,15 @@ func _build() -> void:
 	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join.pressed.connect(_join_pressed)
 	join_row.add_child(join)
+	_divider()
 
 	var offline := _button("Offline", "Дотооддоо турших")
 	offline.pressed.connect(queue_free)
 	form.add_child(offline)
+	_divider()
 
 	status = _label("", 19, Color(0.5686, 0.8196, 0.7451))
+	status.custom_minimum_size = Vector2(0, 60)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	banner = Label.new()
@@ -100,10 +109,20 @@ func _build() -> void:
 func _label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	form.add_child(label)
 	return label
+
+
+func _divider() -> void:
+	var line := HSeparator.new()
+	var style := StyleBoxLine.new()
+	style.color = Color(0.2510, 0.2863, 0.3765)
+	style.thickness = 2
+	line.add_theme_stylebox_override("separator", style)
+	form.add_child(line)
 
 
 func _button(button_name: String, text: String) -> Button:
@@ -114,7 +133,6 @@ func _button(button_name: String, text: String) -> Button:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.custom_minimum_size = Vector2(0, 52)
 	return button
-
 
 func _set_form_enabled(enabled: bool) -> void:
 	for button in panel.find_children("*", "Button", true, false):
