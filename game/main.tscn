@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bbyis2f3ngk3b"]
 
-[ext_resource type="Theme" path="res://ui/theme.tres" id="1"]
-[ext_resource type="Script" path="res://main.gd" id="2"]
+[ext_resource type="Theme" uid="uid://21kuw7lb2jje" path="res://ui/theme.tres" id="1"]
+[ext_resource type="Script" uid="uid://godjob5v6p68" path="res://main.gd" id="2"]
 [ext_resource type="PackedScene" path="res://rooms/adult.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://rooms/child.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/menu.tscn" id="5"]
@@ -10,201 +10,226 @@
 [ext_resource type="PackedScene" path="res://puzzles/computer.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://puzzles/music.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://puzzles/clock.tscn" id="10"]
-[ext_resource type="Script" path="res://ui/inspect.gd" id="11"]
-
-[ext_resource type="Script" path="res://ui/arrow.gd" id="arrow"]
-[ext_resource type="Script" path="res://ui/feedback.gd" id="feedback"]
-[ext_resource type="Texture2D" path="res://assets/items/reed.svg" id="Reed"]
-[ext_resource type="Texture2D" path="res://assets/items/battery.svg" id="Battery"]
-[ext_resource type="Texture2D" path="res://assets/items/torch.svg" id="Torch"]
-[ext_resource type="Texture2D" path="res://assets/items/key.svg" id="Key"]
+[ext_resource type="Script" uid="uid://db6p5u84cw2o1" path="res://ui/inspect.gd" id="11"]
+[ext_resource type="Script" uid="uid://dpsnwqygjsodx" path="res://ui/arrow.gd" id="arrow"]
+[ext_resource type="Texture2D" uid="uid://bs6isntk3juoi" path="res://assets/items/battery.svg" id="Battery"]
+[ext_resource type="Script" uid="uid://c4kf07vld1ly3" path="res://ui/feedback.gd" id="feedback"]
+[ext_resource type="Texture2D" uid="uid://bp0kax37sy7e" path="res://assets/items/key.svg" id="Key"]
+[ext_resource type="Texture2D" uid="uid://crknqcjv3f3p1" path="res://assets/items/reed.svg" id="Reed"]
+[ext_resource type="Texture2D" uid="uid://dcljcia8gm8yf" path="res://assets/items/torch.svg" id="Torch"]
 
 [sub_resource type="StyleBoxFlat" id="bubble"]
-content_margin_left = 18
-content_margin_top = 10
-content_margin_right = 18
-content_margin_bottom = 10
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
 bg_color = Color(0.075, 0.07, 0.12, 0.66)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
-corner_radius_bottom_left = 9
 corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
 
-[node name="Main" type="Control"]
-offset_left = 0
-offset_top = 0
-offset_right = 1280
-offset_bottom = 720
+[node name="Main" type="Control" unique_id=1260841701]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 theme = ExtResource("1")
 script = ExtResource("2")
 
-[node name="Adult" parent="." instance=ExtResource("3")]
+[node name="Adult" parent="." unique_id=1362233211 instance=ExtResource("3")]
 visible = false
 modulate = Color(0.85, 0.91, 1, 1)
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-[node name="Child" parent="." instance=ExtResource("4")]
+[node name="Child" parent="." unique_id=645684943 instance=ExtResource("4")]
 visible = false
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-[node name="HUD" type="Control" parent="."]
+[node name="HUD" type="Control" parent="." unique_id=983551258]
 visible = false
-offset_left = 0
-offset_top = 0
-offset_right = 1280
-offset_bottom = 720
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
-
-[node name="Left" type="Button" parent="HUD" groups=["interact"]]
-offset_left = 10
-offset_top = 320
-offset_right = 98
-offset_bottom = 400
+[node name="Left" type="Button" parent="HUD" unique_id=1797999025 groups=["interact"]]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 320.0
+offset_right = 98.0
+offset_bottom = 400.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("arrow")
 metadata/intent = "left"
-flat = true
-script = ExtResource("arrow")
 
-[node name="Right" type="Button" parent="HUD" groups=["interact"]]
-offset_left = 1182
-offset_top = 320
-offset_right = 1270
-offset_bottom = 400
+[node name="Right" type="Button" parent="HUD" unique_id=1996948360 groups=["interact"]]
+layout_mode = 0
+offset_left = 1182.0
+offset_top = 320.0
+offset_right = 1270.0
+offset_bottom = 400.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "right"
 flat = true
 script = ExtResource("arrow")
+metadata/intent = "right"
 
-[node name="Inspect" type="Control" parent="."]
+[node name="Inspect" type="Control" parent="." unique_id=1985062932]
+visible = false
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
 script = ExtResource("11")
-visible = false
-offset_left = 0
-offset_top = 0
-offset_right = 1280
-offset_bottom = 720
-mouse_filter = 2
 
-
-[node name="Shade" type="ColorRect" parent="Inspect"]
-offset_left = 0
-offset_top = 0
-offset_right = 1280
-offset_bottom = 720
+[node name="Shade" type="ColorRect" parent="Inspect" unique_id=737737517]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 color = Color(0.04, 0.06, 0.11, 0.72)
-mouse_filter = 0
 
-[node name="Card" type="ColorRect" parent="Inspect"]
-offset_left = 168
-offset_top = 85
-offset_right = 1112
-offset_bottom = 613
-color = Color(0.09, 0.10, 0.165, 1)
+[node name="Card" type="ColorRect" parent="Inspect" unique_id=925448824]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 85.0
+offset_right = 1112.0
+offset_bottom = 613.0
 mouse_filter = 2
+color = Color(0.09, 0.1, 0.165, 1)
 
-[node name="Title" type="Label" parent="Inspect"]
-offset_left = 250
-offset_top = 106
-offset_right = 1030
-offset_bottom = 160
-mouse_filter = 2
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 29
+[node name="Title" type="Label" parent="Inspect" unique_id=531004966]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 106.0
+offset_right = 1030.0
+offset_bottom = 160.0
 theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
-
-[node name="Body" type="Label" parent="Inspect"]
-offset_left = 204
-offset_top = 174
-offset_right = 1076
-offset_bottom = 502
-mouse_filter = 2
-text = ""
+theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 25
+
+[node name="Body" type="Label" parent="Inspect" unique_id=305247928]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 174.0
+offset_right = 1076.0
+offset_bottom = 502.0
 theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
-
-[node name="Time" type="Label" parent="Inspect"]
-offset_left = 190
-offset_top = 532
-offset_right = 1090
-offset_bottom = 591
-mouse_filter = 2
-text = ""
+theme_override_font_sizes/font_size = 25
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 20
+
+[node name="Time" type="Label" parent="Inspect" unique_id=503727696]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 532.0
+offset_right = 1090.0
+offset_bottom = 591.0
 theme_override_colors/font_color = Color(0.49, 0.85, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Stars" instance=ExtResource("7") parent="Inspect"]
+[node name="Stars" parent="Inspect" unique_id=1591058540 instance=ExtResource("7")]
 visible = false
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-
-[node name="Computer" instance=ExtResource("8") parent="Inspect"]
+[node name="Computer" parent="Inspect" unique_id=1155831147 instance=ExtResource("8")]
 visible = false
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-
-[node name="Music" instance=ExtResource("9") parent="Inspect"]
+[node name="Music" parent="Inspect" unique_id=1953237437 instance=ExtResource("9")]
 visible = false
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-
-[node name="Clock" instance=ExtResource("10") parent="Inspect"]
+[node name="Clock" parent="Inspect" unique_id=1647677672 instance=ExtResource("10")]
 visible = false
-offset_left = 468
-offset_top = 174
-offset_right = 640
-offset_bottom = 346
+anchors_preset = 0
+offset_left = 468.0
+offset_top = 174.0
+offset_right = 640.0
+offset_bottom = 346.0
 scale = Vector2(2, 2)
 
-[node name="HourStep" type="Button" parent="Inspect" groups=["interact"]]
-offset_left = 245
-offset_top = 323
-offset_right = 438
-offset_bottom = 383
+[node name="HourStep" type="Button" parent="Inspect" unique_id=320089622 groups=["interact"]]
+layout_mode = 0
+offset_left = 245.0
+offset_top = 323.0
+offset_right = 438.0
+offset_bottom = 383.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "hour"
+theme_override_font_sizes/font_size = 21
 text = "Богино   +1"
-theme_override_font_sizes/font_size = 21
+metadata/intent = "hour"
 
-[node name="MinuteStep" type="Button" parent="Inspect" groups=["interact"]]
-offset_left = 842
-offset_top = 323
-offset_right = 1035
-offset_bottom = 383
+[node name="MinuteStep" type="Button" parent="Inspect" unique_id=258671730 groups=["interact"]]
+layout_mode = 0
+offset_left = 842.0
+offset_top = 323.0
+offset_right = 1035.0
+offset_bottom = 383.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "minute"
+theme_override_font_sizes/font_size = 21
 text = "Урт   +5"
-theme_override_font_sizes/font_size = 21
+metadata/intent = "minute"
 
-[node name="Container" parent="Inspect" instance=ExtResource("6")]
+[node name="Container" parent="Inspect" unique_id=1495414585 instance=ExtResource("6")]
 visible = false
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-[node name="Close" type="Button" parent="Inspect" groups=["interact"]]
-offset_left = 596
-offset_top = 625
-offset_right = 684
-offset_bottom = 705
+[node name="Close" type="Button" parent="Inspect" unique_id=1215919628 groups=["interact"]]
+layout_mode = 0
+offset_left = 596.0
+offset_top = 625.0
+offset_right = 684.0
+offset_bottom = 705.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "close"
 flat = true
 script = ExtResource("arrow")
+metadata/intent = "close"
 
-[node name="Inventory" type="HBoxContainer" parent="."]
+[node name="Inventory" type="HBoxContainer" parent="." unique_id=1200608621]
 visible = false
-offset_left = 32
-offset_top = 636
-offset_right = 352
-offset_bottom = 700
+layout_mode = 0
+offset_left = 32.0
+offset_top = 636.0
+offset_right = 352.0
+offset_bottom = 700.0
 mouse_filter = 2
 theme_override_constants/separation = 18
 
-[node name="Reed" type="TextureRect" parent="Inventory"]
+[node name="Reed" type="TextureRect" parent="Inventory" unique_id=111602735]
 visible = false
 custom_minimum_size = Vector2(26, 52)
 layout_mode = 2
@@ -213,7 +238,7 @@ texture = ExtResource("Reed")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Battery" type="TextureRect" parent="Inventory"]
+[node name="Battery" type="TextureRect" parent="Inventory" unique_id=1998812795]
 visible = false
 custom_minimum_size = Vector2(68, 52)
 layout_mode = 2
@@ -222,7 +247,7 @@ texture = ExtResource("Battery")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Torch" type="TextureRect" parent="Inventory"]
+[node name="Torch" type="TextureRect" parent="Inventory" unique_id=1349862276]
 visible = false
 custom_minimum_size = Vector2(68, 52)
 layout_mode = 2
@@ -231,7 +256,7 @@ texture = ExtResource("Torch")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Key" type="TextureRect" parent="Inventory"]
+[node name="Key" type="TextureRect" parent="Inventory" unique_id=182208069]
 visible = false
 custom_minimum_size = Vector2(68, 52)
 layout_mode = 2
@@ -240,39 +265,45 @@ texture = ExtResource("Key")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Feedback" type="Label" parent="."]
+[node name="Feedback" type="Label" parent="." unique_id=853720185]
 visible = false
-mouse_filter = 2
-theme_override_styles/normal = SubResource("bubble")
-theme_override_font_sizes/font_size = 21
+layout_mode = 0
 theme_override_colors/font_color = Color(1, 0.97, 0.91, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("bubble")
 script = ExtResource("feedback")
 
-[node name="Story" type="Control" parent="."]
+[node name="Story" type="Control" parent="." unique_id=270536651]
 visible = false
-offset_right = 1280
-offset_bottom = 720
-mouse_filter = 0
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 
-[node name="Line" type="Label" parent="Story"]
-offset_left = 280
-offset_top = 52
-offset_right = 1000
-offset_bottom = 119
-mouse_filter = 2
-theme_override_styles/normal = SubResource("bubble")
+[node name="Line" type="Label" parent="Story" unique_id=1033195219]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 52.0
+offset_right = 1000.0
+offset_bottom = 119.0
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("bubble")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Next" type="Button" parent="Story" groups=["interact"]]
-offset_left = 990
-offset_top = 611
-offset_right = 1220
-offset_bottom = 682
+[node name="Next" type="Button" parent="Story" unique_id=1178116692 groups=["interact"]]
+layout_mode = 0
+offset_left = 990.0
+offset_top = 611.0
+offset_right = 1220.0
+offset_bottom = 682.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "continue"
 text = "Үргэлжлүүлэх"
+metadata/intent = "continue"
 
-[node name="Menu" parent="." instance=ExtResource("5")]
+[node name="Menu" parent="." unique_id=1347036735 instance=ExtResource("5")]
+anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 720.0
