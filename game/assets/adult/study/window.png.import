@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gqstfvedqsoc"
-path="res://.godot/imported/lock.svg-7103e4307c759130a261d198b3254c6a.ctex"
+uid="uid://brsyryotwnyfn"
+path="res://.godot/imported/window.png-9547b4e19b1b0b7528a9604a66bbf3cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/door/lock.svg"
-dest_files=["res://.godot/imported/lock.svg-7103e4307c759130a261d198b3254c6a.ctex"]
+source_file="res://assets/adult/study/window.png"
+dest_files=["res://.godot/imported/window.png-9547b4e19b1b0b7528a9604a66bbf3cc.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

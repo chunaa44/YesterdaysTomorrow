@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4oydvc3me21r"
-path="res://.godot/imported/rocket.svg-6cdb7f7a4c6054d16007b452a3814ca7.ctex"
+uid="uid://blaopcttr2om"
+path="res://.godot/imported/pot.png-22647d875a557f65d05f501f9bf7fd3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/door/rocket.svg"
-dest_files=["res://.godot/imported/rocket.svg-6cdb7f7a4c6054d16007b452a3814ca7.ctex"]
+source_file="res://assets/adult/library/pot.png"
+dest_files=["res://.godot/imported/pot.png-22647d875a557f65d05f501f9bf7fd3a.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

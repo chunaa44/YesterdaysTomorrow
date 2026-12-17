@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://deb7206lq0fga"
-path="res://.godot/imported/panel.svg-a85efad233e5894744976b1c6a77c28b.ctex"
+uid="uid://dqbxookppuh4m"
+path="res://.godot/imported/book_green.png-154be10dde02dc85599c20780b90aaa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/door/panel.svg"
-dest_files=["res://.godot/imported/panel.svg-a85efad233e5894744976b1c6a77c28b.ctex"]
+source_file="res://assets/adult/library/book_green.png"
+dest_files=["res://.godot/imported/book_green.png-154be10dde02dc85599c20780b90aaa4.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

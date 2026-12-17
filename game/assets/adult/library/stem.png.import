@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1nocl0ilkv6g"
-path="res://.godot/imported/photo.svg-1c9d290f39f22901b88a092b1fdf8034.ctex"
+uid="uid://bnt0mnlajo2y0"
+path="res://.godot/imported/stem.png-7d7c0f76699365ffccc87ae0cdf13f85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/door/photo.svg"
-dest_files=["res://.godot/imported/photo.svg-1c9d290f39f22901b88a092b1fdf8034.ctex"]
+source_file="res://assets/adult/library/stem.png"
+dest_files=["res://.godot/imported/stem.png-7d7c0f76699365ffccc87ae0cdf13f85.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
