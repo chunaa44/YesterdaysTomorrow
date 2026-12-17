@@ -12,12 +12,23 @@ func blocked_reason(id: String, s: Progress, adult: bool) -> String:
 			if not s.night: return "Компьютер асахгүй байна."
 		"window":
 			if not adult or not s.night: return "Гадаа хэт гэрэлтэй байна."
-		"music":
-			if not s.reed: return "Хөгжмийн нэг товч дутуу байна."
-			if not s.computer: return "Аяны бичлэг алга."
 		"note_hint":
 			if not s.light: return "Бичиг нь бүдэг, уншигдахгүй байна."
 	return ""
+
+func open_detail(id: String, source: TextureButton, s: Progress) -> void:
+	# Keep all visible parts of the room object in its close-up.
+	for previous in $Detail.get_children():
+		previous.queue_free()
+	var art := source.duplicate(0) as TextureButton
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.self_modulate = Color.WHITE
+	art.modulate = Color.WHITE
+	$Detail.add_child(art)
+	var zoom := minf(800.0 / source.size.x, 520.0 / source.size.y)
+	art.scale = Vector2.ONE * zoom
+	art.position = (Vector2(640, 331) - source.size * zoom / 2.0).round()
+	show_page(id, s, false)
 
 func open_page(id: String, s: Progress, adult: bool) -> void:
 	show_page(id, s, adult)
@@ -35,10 +46,12 @@ func open_page(id: String, s: Progress, adult: bool) -> void:
 func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
-	var tray := id in ["drawer", "compartment", "case"]
+	var desk_drawer := id in ["desk_upper", "desk_lower"]
+	var tray := desk_drawer or id in ["drawer", "compartment", "case"]
+	$Detail.visible = id in ["study_board", "study_photo", "plant"]
 	$Shade.color.a = 0.34 if tray else 0.62
-	$Card.visible = not tray
-	$Title.visible = not tray
+	$Card.visible = not tray and not $Detail.visible and id != "music"
+	$Title.visible = $Card.visible
 	$Title.text = ""
 	$Body.text = ""
 	$Body.visible = id in ["diary", "note_hint"] or (id == "pc" and s.computer)
@@ -49,7 +62,13 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	$Stars.visible = id == "window"
 	$Computer.visible = id == "pc" and not s.computer
 	$Music.visible = id == "music"
+	$Music/Key1.visible = s.reed
+	$Music/EmptySlot.visible = not s.reed
 	$Container.visible = tray
+	$Container/Tray/Papers.visible = not desk_drawer and (adult or id == "compartment")
+	for index in Progress.MISSING_BOOKS:
+		var available: bool = not adult and id == Progress.MISSING_BOOKS[index]
+		$Container/Tray.get_node("Book%d" % index).visible = available and index not in s.carried_books and index not in s.returned_books
 	$Container/Lid.visible = id == "case"
 	$Container/Tray/Battery.visible = id == "drawer" and adult and not s.battery
 	$Container/Tray/Note.visible = id == "case" and not adult
@@ -86,5 +105,3 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 				$Body.text = "Хүүхэд насны аялгуу\n\n" + s.melody_text()
 			else:
 				$Computer/Display.text = s.digits + "_".repeat(Progress.PIN.length() - s.digits.length())
-		"music":
-			$Title.text = "Хөгжмийн хайрцаг"

@@ -1,110 +1,124 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/music/red.svg" id="1"]
-[ext_resource type="Texture2D" path="res://assets/music/yellow.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/music/green.svg" id="3"]
-[ext_resource type="Texture2D" path="res://assets/music/blue.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/child/library/music_box.png" id="music_box"]
+[ext_resource type="Script" path="res://puzzles/music.gd" id="music"]
+[ext_resource type="AudioStream" path="res://assets/child/library/sounds/c5.wav" id="red"]
+[ext_resource type="AudioStream" path="res://assets/child/library/sounds/e5.wav" id="yellow"]
+[ext_resource type="AudioStream" path="res://assets/child/library/sounds/g5.wav" id="green"]
+[ext_resource type="AudioStream" path="res://assets/child/library/sounds/c6.wav" id="blue"]
+
+[sub_resource type="AtlasTexture" id="key0"]
+atlas = ExtResource("music_box")
+region = Rect2(58, 58, 78, 108)
+
+[sub_resource type="AtlasTexture" id="key1"]
+atlas = ExtResource("music_box")
+region = Rect2(148, 58, 78, 108)
+
+[sub_resource type="AtlasTexture" id="key2"]
+atlas = ExtResource("music_box")
+region = Rect2(237, 58, 78, 108)
+
+[sub_resource type="AtlasTexture" id="key3"]
+atlas = ExtResource("music_box")
+region = Rect2(327, 58, 78, 108)
 
 [node name="Music" type="Control"]
-offset_left = 0
-offset_top = 0
-offset_right = 1280
-offset_bottom = 720
+script = ExtResource("music")
+texture_filter = 1
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 257.0
+offset_top = 133.0
+offset_right = 1023.0
+offset_bottom = 498.0
+mouse_filter = 2
+texture = ExtResource("music_box")
+expand_mode = 1
+
+[node name="Slots" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 345.0
+offset_top = 222.0
+offset_right = 935.0
+offset_bottom = 416.0
+mouse_filter = 2
+color = Color(0.21, 0.08, 0.13, 1)
 
 [node name="Key0" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 390
-offset_top = 229
-offset_right = 498
-offset_bottom = 421
+layout_mode = 0
+offset_left = 353.0
+offset_top = 229.0
+offset_right = 482.0
+offset_bottom = 407.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "note0"
+texture_normal = SubResource("key0")
 ignore_texture_size = true
-texture_normal = ExtResource("1")
+stretch_mode = 0
+metadata/intent = "note0"
 
+[node name="Sound" type="AudioStreamPlayer" parent="Key0"]
+stream = ExtResource("red")
 
-[node name="Name0" type="Label" parent="."]
-offset_left = 388
-offset_top = 437
-offset_right = 500
-offset_bottom = 483
-mouse_filter = 2
-text = "Улаан"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+[node name="EmptySlot" type="TextureButton" parent="." groups=["interact"]]
+visible = false
+offset_left = 501.0
+offset_top = 229.0
+offset_right = 630.0
+offset_bottom = 407.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "missing_key"
 
 [node name="Key1" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 520
-offset_top = 229
-offset_right = 628
-offset_bottom = 421
+layout_mode = 0
+offset_left = 501.0
+offset_top = 229.0
+offset_right = 630.0
+offset_bottom = 407.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "note1"
+texture_normal = SubResource("key1")
 ignore_texture_size = true
-texture_normal = ExtResource("2")
+stretch_mode = 0
+metadata/intent = "note1"
 
-
-[node name="Name1" type="Label" parent="."]
-offset_left = 518
-offset_top = 437
-offset_right = 630
-offset_bottom = 483
-mouse_filter = 2
-text = "Шар"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+[node name="Sound" type="AudioStreamPlayer" parent="Key1"]
+stream = ExtResource("yellow")
 
 [node name="Key2" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 650
-offset_top = 229
-offset_right = 758
-offset_bottom = 421
+layout_mode = 0
+offset_left = 648.0
+offset_top = 229.0
+offset_right = 777.0
+offset_bottom = 407.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "note2"
+texture_normal = SubResource("key2")
 ignore_texture_size = true
-texture_normal = ExtResource("3")
+stretch_mode = 0
+metadata/intent = "note2"
 
-
-[node name="Name2" type="Label" parent="."]
-offset_left = 648
-offset_top = 437
-offset_right = 760
-offset_bottom = 483
-mouse_filter = 2
-text = "Ногоон"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+[node name="Sound" type="AudioStreamPlayer" parent="Key2"]
+stream = ExtResource("green")
 
 [node name="Key3" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 780
-offset_top = 229
-offset_right = 888
-offset_bottom = 421
+layout_mode = 0
+offset_left = 797.0
+offset_top = 229.0
+offset_right = 926.0
+offset_bottom = 407.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "note3"
+texture_normal = SubResource("key3")
 ignore_texture_size = true
-texture_normal = ExtResource("4")
+stretch_mode = 0
+metadata/intent = "note3"
 
-
-[node name="Name3" type="Label" parent="."]
-offset_left = 778
-offset_top = 437
-offset_right = 890
-offset_bottom = 483
-mouse_filter = 2
-text = "Цэнхэр"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+[node name="Sound" type="AudioStreamPlayer" parent="Key3"]
+stream = ExtResource("blue")
