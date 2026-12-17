@@ -1,0 +1,128 @@
+extends Node
+## Autoload "Net". Keeps the game state in sync through the Render server.
+## Outside a room every function does nothing, so the game still runs offline.
+
+signal room_created(code: String)
+signal joined(partner_here: bool)
+signal partner_changed(partner_here: bool)
+signal state_received(changes: Dictionary)
+signal failed(reason: String)
+signal connection_lost
+
+const SERVER_URL := "wss://yesterdaystomorrow.onrender.com"
+
+var socket := WebSocketPeer.new()
+var was_open := false
+var connecting := false
+var in_room := false
+var last := {}          # state as the server knows it
+var joined_state := {}  # state received when joining
+var queue: Array = []   # messages waiting for the connection to open
+var ping_time := 0.0
+
+
+func connect_to_server(url := SERVER_URL) -> void:
+	socket = WebSocketPeer.new()
+	was_open = false
+	connecting = true
+	in_room = false
+	last = {}
+	socket.connect_to_url(url)
+
+
+func create_room() -> void:
+	send({"type": "create"})
+
+
+func join_room(code: String, role: String) -> void:
+	send({"type": "join", "code": code, "role": role})
+
+
+## Call after the game state may have changed. Sends only what changed.
+func push(progress: Object) -> void:
+	if not in_room:
+		return
+	var now := snapshot(progress)
+	var changes := {}
+	for key in now:
+		if not last.has(key) or last[key] != now[key]:
+			changes[key] = now[key]
+	if changes.is_empty():
+		return
+	last.merge(changes, true)
+	send({"type": "patch", "state": changes})
+
+
+## Writes received values into the game state.
+func apply(progress: Object, changes: Dictionary) -> void:
+	for key in changes:
+		var current = progress.get(key)
+		if current == null:
+			continue
+		var value = changes[key]
+		if typeof(current) == TYPE_INT:
+			value = int(value)  # JSON turns every number into a float
+		progress.set(key, value)
+		last[key] = value
+
+
+func snapshot(progress: Object) -> Dictionary:
+	var result := {}
+	for property in progress.get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			result[property["name"]] = progress.get(property["name"])
+	return result
+
+
+func send(data: Dictionary) -> void:
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.send_text(JSON.stringify(data))
+	else:
+		queue.append(data)
+
+
+func _process(delta: float) -> void:
+	socket.poll()
+	var state := socket.get_ready_state()
+	if state == WebSocketPeer.STATE_OPEN:
+		if not was_open:
+			was_open = true
+			connecting = false
+			for data in queue:
+				socket.send_text(JSON.stringify(data))
+			queue.clear()
+		ping_time += delta
+		if ping_time > 20.0:
+			ping_time = 0.0
+			socket.send_text(JSON.stringify({"type": "ping"}))
+		while socket.get_available_packet_count() > 0:
+			handle_message(socket.get_packet().get_string_from_utf8())
+	elif state == WebSocketPeer.STATE_CLOSED and (was_open or connecting):
+		was_open = false
+		connecting = false
+		in_room = false
+		connection_lost.emit()
+
+
+func handle_message(text: String) -> void:
+	var msg = JSON.parse_string(text)
+	if typeof(msg) != TYPE_DICTIONARY:
+		return
+	match msg.get("type", ""):
+		"created":
+			room_created.emit(msg["code"])
+		"joined":
+			in_room = true
+			joined_state = msg["state"]
+			joined.emit(msg["partner_here"])
+		"partner":
+			partner_changed.emit(msg["here"])
+		"patch":
+			state_received.emit(msg["state"])
+		"error":
+			failed.emit(msg["reason"])
+		"joined":
+			in_room = true
+			joined_state = msg["state"]
+			last = joined_state.duplicate()
+			joined.emit(msg["partner_here"])
