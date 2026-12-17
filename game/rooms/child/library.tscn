@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://rooms/backdrop.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/shelf/frame.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/shelf/book0.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/shelf/book1.svg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/shelf/book2.svg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/shelf/book3.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/shelf/chest.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/shelf/lid.svg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/shelf/toy.svg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/room/fern.svg" id="10"]
+
+[node name="Library" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+
+[node name="Backdrop" instance=ExtResource("1") parent="."]
+
+
+[node name="Shelf" type="TextureRect" parent="."]
+offset_left = 198
+offset_top = 170
+offset_right = 486
+offset_bottom = 582
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("2")
+
+
+[node name="Book0" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 243
+offset_top = 202
+offset_right = 287
+offset_bottom = 278
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "book0"
+ignore_texture_size = true
+texture_normal = ExtResource("3")
+
+
+[node name="Book1" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 293
+offset_top = 202
+offset_right = 337
+offset_bottom = 278
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "book1"
+ignore_texture_size = true
+texture_normal = ExtResource("4")
+
+
+[node name="Book2" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 343
+offset_top = 202
+offset_right = 387
+offset_bottom = 278
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "book2"
+ignore_texture_size = true
+texture_normal = ExtResource("5")
+
+
+[node name="Book3" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 393
+offset_top = 202
+offset_right = 437
+offset_bottom = 278
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "book3"
+ignore_texture_size = true
+texture_normal = ExtResource("6")
+
+
+[node name="Chest" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 758
+offset_top = 458
+offset_right = 1022
+offset_bottom = 586
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "case"
+ignore_texture_size = true
+texture_normal = ExtResource("7")
+
+
+[node name="Lid" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 754
+offset_top = 414
+offset_right = 1026
+offset_bottom = 462
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "case"
+ignore_texture_size = true
+texture_normal = ExtResource("8")
+
+
+[node name="Toy" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 790
+offset_top = 334
+offset_right = 982
+offset_bottom = 414
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "music"
+ignore_texture_size = true
+texture_normal = ExtResource("9")
+
+
+[node name="Fern" type="TextureRect" parent="."]
+offset_left = 220
+offset_top = 94
+offset_right = 296
+offset_bottom = 170
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("10")
