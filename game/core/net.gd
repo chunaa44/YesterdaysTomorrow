@@ -114,6 +114,7 @@ func handle_message(text: String) -> void:
 		"joined":
 			in_room = true
 			joined_state = msg["state"]
+			last = joined_state.duplicate()
 			joined.emit(msg["partner_here"])
 		"partner":
 			partner_changed.emit(msg["here"])
@@ -121,8 +122,3 @@ func handle_message(text: String) -> void:
 			state_received.emit(msg["state"])
 		"error":
 			failed.emit(msg["reason"])
-		"joined":
-			in_room = true
-			joined_state = msg["state"]
-			last = joined_state.duplicate()
-			joined.emit(msg["partner_here"])
