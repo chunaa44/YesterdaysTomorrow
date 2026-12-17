@@ -1,0 +1,346 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/star.svg" id="1"]
+
+[node name="Stars" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+
+[node name="Weight0" type="Label" parent="."]
+offset_left = 433
+offset_top = 191
+offset_right = 517
+offset_bottom = 240
+mouse_filter = 2
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.48, 0.85, 0.78, 1)
+
+[node name="Cell00" type="ColorRect" parent="."]
+offset_left = 433
+offset_top = 252
+offset_right = 517
+offset_bottom = 307
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star00" type="TextureRect" parent="."]
+offset_left = 455
+offset_top = 260
+offset_right = 495
+offset_bottom = 300
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell10" type="ColorRect" parent="."]
+offset_left = 433
+offset_top = 320
+offset_right = 517
+offset_bottom = 375
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star10" type="TextureRect" parent="."]
+offset_left = 455
+offset_top = 328
+offset_right = 495
+offset_bottom = 368
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell20" type="ColorRect" parent="."]
+offset_left = 433
+offset_top = 388
+offset_right = 517
+offset_bottom = 443
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star20" type="TextureRect" parent="."]
+offset_left = 455
+offset_top = 396
+offset_right = 495
+offset_bottom = 436
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell30" type="ColorRect" parent="."]
+offset_left = 433
+offset_top = 456
+offset_right = 517
+offset_bottom = 511
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star30" type="TextureRect" parent="."]
+offset_left = 455
+offset_top = 464
+offset_right = 495
+offset_bottom = 504
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Weight1" type="Label" parent="."]
+offset_left = 543
+offset_top = 191
+offset_right = 627
+offset_bottom = 240
+mouse_filter = 2
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.48, 0.85, 0.78, 1)
+
+[node name="Cell01" type="ColorRect" parent="."]
+offset_left = 543
+offset_top = 252
+offset_right = 627
+offset_bottom = 307
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star01" type="TextureRect" parent="."]
+offset_left = 565
+offset_top = 260
+offset_right = 605
+offset_bottom = 300
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell11" type="ColorRect" parent="."]
+offset_left = 543
+offset_top = 320
+offset_right = 627
+offset_bottom = 375
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star11" type="TextureRect" parent="."]
+offset_left = 565
+offset_top = 328
+offset_right = 605
+offset_bottom = 368
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell21" type="ColorRect" parent="."]
+offset_left = 543
+offset_top = 388
+offset_right = 627
+offset_bottom = 443
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star21" type="TextureRect" parent="."]
+offset_left = 565
+offset_top = 396
+offset_right = 605
+offset_bottom = 436
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell31" type="ColorRect" parent="."]
+offset_left = 543
+offset_top = 456
+offset_right = 627
+offset_bottom = 511
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star31" type="TextureRect" parent="."]
+offset_left = 565
+offset_top = 464
+offset_right = 605
+offset_bottom = 504
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Weight2" type="Label" parent="."]
+offset_left = 653
+offset_top = 191
+offset_right = 737
+offset_bottom = 240
+mouse_filter = 2
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.48, 0.85, 0.78, 1)
+
+[node name="Cell02" type="ColorRect" parent="."]
+offset_left = 653
+offset_top = 252
+offset_right = 737
+offset_bottom = 307
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star02" type="TextureRect" parent="."]
+offset_left = 675
+offset_top = 260
+offset_right = 715
+offset_bottom = 300
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell12" type="ColorRect" parent="."]
+offset_left = 653
+offset_top = 320
+offset_right = 737
+offset_bottom = 375
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star12" type="TextureRect" parent="."]
+offset_left = 675
+offset_top = 328
+offset_right = 715
+offset_bottom = 368
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell22" type="ColorRect" parent="."]
+offset_left = 653
+offset_top = 388
+offset_right = 737
+offset_bottom = 443
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star22" type="TextureRect" parent="."]
+offset_left = 675
+offset_top = 396
+offset_right = 715
+offset_bottom = 436
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell32" type="ColorRect" parent="."]
+offset_left = 653
+offset_top = 456
+offset_right = 737
+offset_bottom = 511
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star32" type="TextureRect" parent="."]
+offset_left = 675
+offset_top = 464
+offset_right = 715
+offset_bottom = 504
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Weight3" type="Label" parent="."]
+offset_left = 763
+offset_top = 191
+offset_right = 847
+offset_bottom = 240
+mouse_filter = 2
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.48, 0.85, 0.78, 1)
+
+[node name="Cell03" type="ColorRect" parent="."]
+offset_left = 763
+offset_top = 252
+offset_right = 847
+offset_bottom = 307
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star03" type="TextureRect" parent="."]
+offset_left = 785
+offset_top = 260
+offset_right = 825
+offset_bottom = 300
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell13" type="ColorRect" parent="."]
+offset_left = 763
+offset_top = 320
+offset_right = 847
+offset_bottom = 375
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star13" type="TextureRect" parent="."]
+offset_left = 785
+offset_top = 328
+offset_right = 825
+offset_bottom = 368
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell23" type="ColorRect" parent="."]
+offset_left = 763
+offset_top = 388
+offset_right = 847
+offset_bottom = 443
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star23" type="TextureRect" parent="."]
+offset_left = 785
+offset_top = 396
+offset_right = 825
+offset_bottom = 436
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")
+
+
+[node name="Cell33" type="ColorRect" parent="."]
+offset_left = 763
+offset_top = 456
+offset_right = 847
+offset_bottom = 511
+color = Color(0.18, 0.22, 0.34, 1)
+mouse_filter = 2
+
+[node name="Star33" type="TextureRect" parent="."]
+offset_left = 785
+offset_top = 464
+offset_right = 825
+offset_bottom = 504
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("1")

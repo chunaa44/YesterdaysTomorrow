@@ -1,0 +1,74 @@
+[gd_resource type="Theme" format=3 uid="uid://21kuw7lb2jje"]
+
+[sub_resource type="StyleBoxFlat" id="24283a"]
+bg_color = Color(0.141, 0.157, 0.227, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.208, 0.235, 0.322, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="40526a"]
+bg_color = Color(0.251, 0.322, 0.416, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.514, 0.863, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="2c3249"]
+bg_color = Color(0.173, 0.196, 0.286, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341, 0.38, 0.482, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="80493c"]
+bg_color = Color(0.502, 0.286, 0.235, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.506, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="171a2a"]
+bg_color = Color(0.09, 0.102, 0.165, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.345, 0.376, 0.478, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[resource]
+default_font_size = 20
+Button/colors/font_color = Color(1, 0.949, 0.843, 1)
+Button/colors/font_hover_color = Color(1, 0.8, 0.506, 1)
+Button/styles/disabled = SubResource("24283a")
+Button/styles/focus = SubResource("40526a")
+Button/styles/hover = SubResource("40526a")
+Button/styles/normal = SubResource("2c3249")
+Button/styles/pressed = SubResource("80493c")
+Label/colors/font_color = Color(1, 0.949, 0.843, 1)
+LineEdit/styles/focus = SubResource("40526a")
+LineEdit/styles/normal = SubResource("171a2a")

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/clock/face.svg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/clock/hour.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/clock/minute.svg" id="3"]
+
+[node name="Clock" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 172
+offset_bottom = 172
+mouse_filter = 2
+
+
+[node name="Face" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 0
+offset_top = 0
+offset_right = 172
+offset_bottom = 172
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "clock"
+ignore_texture_size = true
+texture_normal = ExtResource("1")
+
+
+[node name="Hour" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 76
+offset_top = 48
+offset_right = 96
+offset_bottom = 92
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "hour"
+ignore_texture_size = true
+texture_normal = ExtResource("2")
+pivot_offset = Vector2(10, 38)
+rotation = 0.523599
+
+[node name="Minute" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 76
+offset_top = 28
+offset_right = 96
+offset_bottom = 92
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "minute"
+ignore_texture_size = true
+texture_normal = ExtResource("3")
+pivot_offset = Vector2(10, 58)
+rotation = 1.570796

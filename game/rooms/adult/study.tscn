@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://cil5hiwm43ydt"]
+
+[ext_resource type="PackedScene" path="res://rooms/backdrop.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://braxkaj10c845" path="res://assets/study/day.svg" id="2"]
+[ext_resource type="Texture2D" uid="uid://ck45lanw2cu8m" path="res://assets/study/night.svg" id="3"]
+[ext_resource type="Texture2D" uid="uid://epg7x6s7ducf" path="res://assets/study/frame.svg" id="4"]
+[ext_resource type="Texture2D" uid="uid://d241x6t1fenee" path="res://assets/study/desk.svg" id="5"]
+[ext_resource type="Texture2D" uid="uid://b72uv8ven03nt" path="res://assets/study/laptop.svg" id="6"]
+[ext_resource type="Texture2D" uid="uid://bb3t0p33qls4b" path="res://assets/room/drawer.svg" id="6_11guh"]
+[ext_resource type="Texture2D" uid="uid://blmdrt050jt8s" path="res://assets/study/board.svg" id="8"]
+
+[node name="Study" type="Control" unique_id=1255893159]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Backdrop" parent="." unique_id=888044023 instance=ExtResource("1")]
+modulate = Color(0.78, 0.87, 0.98, 1)
+anchors_preset = 0
+
+[node name="Day" type="TextureRect" parent="." unique_id=1012713689]
+layout_mode = 0
+offset_left = 205.0
+offset_top = 149.0
+offset_right = 509.0
+offset_bottom = 389.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Night" type="TextureRect" parent="." unique_id=1781985710]
+visible = false
+layout_mode = 0
+offset_left = 205.0
+offset_top = 149.0
+offset_right = 509.0
+offset_bottom = 389.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Window" type="TextureButton" parent="." unique_id=553236814 groups=["interact"]]
+layout_mode = 0
+offset_left = 173.0
+offset_top = 129.0
+offset_right = 541.0
+offset_bottom = 429.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4")
+ignore_texture_size = true
+metadata/intent = "window"
+
+[node name="Desk" type="TextureRect" parent="." unique_id=309424089]
+layout_mode = 0
+offset_left = 567.0
+offset_top = 436.0
+offset_right = 983.0
+offset_bottom = 576.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+
+[node name="Drawer" type="TextureButton" parent="Desk" unique_id=1434640549 groups=["interact"]]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 28.0
+offset_right = 384.0
+offset_bottom = 70.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("6_11guh")
+ignore_texture_size = true
+stretch_mode = 0
+metadata/intent = "drawer"
+
+[node name="Drawer2" type="TextureButton" parent="Desk" unique_id=374626837 groups=["interact"]]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 72.0
+offset_right = 384.0
+offset_bottom = 112.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("6_11guh")
+ignore_texture_size = true
+stretch_mode = 0
+metadata/intent = "drawer"
+
+[node name="Laptop" type="TextureButton" parent="." unique_id=1435722161 groups=["interact"]]
+layout_mode = 0
+offset_left = 656.0
+offset_top = 324.0
+offset_right = 824.0
+offset_bottom = 436.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("6")
+ignore_texture_size = true
+metadata/intent = "pc"
+
+[node name="Board" type="TextureButton" parent="." unique_id=502846635 groups=["interact"]]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 174.0
+offset_right = 1104.0
+offset_bottom = 438.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("8")
+ignore_texture_size = true
+metadata/intent = "diary"

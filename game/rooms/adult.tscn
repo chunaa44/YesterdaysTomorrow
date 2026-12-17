@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://rooms/adult/bedroom.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://rooms/adult/study.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://rooms/adult/library.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://rooms/adult/exit.tscn" id="4"]
+
+[node name="Adult" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Bedroom" instance=ExtResource("1") parent="."]
+visible = false
+
+[node name="Study" instance=ExtResource("2") parent="."]
+visible = false
+
+[node name="Library" instance=ExtResource("3") parent="."]
+visible = false
+
+[node name="Exit" instance=ExtResource("4") parent="."]

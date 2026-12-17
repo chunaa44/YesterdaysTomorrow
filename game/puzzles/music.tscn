@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/music/red.svg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/music/yellow.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/music/green.svg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/music/blue.svg" id="4"]
+
+[node name="Music" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+
+[node name="Key0" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 390
+offset_top = 229
+offset_right = 498
+offset_bottom = 421
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "note0"
+ignore_texture_size = true
+texture_normal = ExtResource("1")
+
+
+[node name="Name0" type="Label" parent="."]
+offset_left = 388
+offset_top = 437
+offset_right = 500
+offset_bottom = 483
+mouse_filter = 2
+text = "Улаан"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+
+[node name="Key1" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 520
+offset_top = 229
+offset_right = 628
+offset_bottom = 421
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "note1"
+ignore_texture_size = true
+texture_normal = ExtResource("2")
+
+
+[node name="Name1" type="Label" parent="."]
+offset_left = 518
+offset_top = 437
+offset_right = 630
+offset_bottom = 483
+mouse_filter = 2
+text = "Шар"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+
+[node name="Key2" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 650
+offset_top = 229
+offset_right = 758
+offset_bottom = 421
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "note2"
+ignore_texture_size = true
+texture_normal = ExtResource("3")
+
+
+[node name="Name2" type="Label" parent="."]
+offset_left = 648
+offset_top = 437
+offset_right = 760
+offset_bottom = 483
+mouse_filter = 2
+text = "Ногоон"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+
+[node name="Key3" type="TextureButton" parent="." groups=["interact"]]
+offset_left = 780
+offset_top = 229
+offset_right = 888
+offset_bottom = 421
+focus_mode = 0
+mouse_default_cursor_shape = 2
+metadata/intent = "note3"
+ignore_texture_size = true
+texture_normal = ExtResource("4")
+
+
+[node name="Name3" type="Label" parent="."]
+offset_left = 778
+offset_top = 437
+offset_right = 890
+offset_bottom = 483
+mouse_filter = 2
+text = "Цэнхэр"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
