@@ -3,7 +3,7 @@ extends RefCounted
 const TARGET_HOUR := 9
 const TARGET_TICK := 6
 const PIN := "5219"
-const MELODY := [2, 0, 3, 1]
+const MELODY := [0, 1, 0, 0, 1]
 const COLORS := ["Улаан", "Шар", "Ногоон", "Цэнхэр"]
 const BOOK_LINK := [2, 0, 3, 1]
 const BOOK_ORDER := [1, 3, 0, 2]
@@ -17,19 +17,41 @@ var raised_spine := -1
 var hour := 1
 var tick := 3
 var night := false
-var reed := false
-var battery := false
+var clock_powered := false
+var battery_sources: Array[String] = []
 var digits := ""
 var computer := false
+var heard := false
 var notes := 0
+var wrong_note := false
 var music := false
+var cross_taken := false
+var ring_taken := false
+var cross_set := false
+var ring_set := false
 var book := -1
 var locks := 0
 var torch := false
 var light := false
 var remembered := false
-var lifted := false
 var key := false
+
+func battery_count() -> int:
+	return battery_sources.size() - int(clock_powered) - int(light)
+
+func take_battery(source: String) -> void:
+	if source in ["drawer", "nightstand"] and source not in battery_sources:
+		battery_sources.append(source)
+
+func hour_angle() -> float:
+	return hour * 30.0 + tick * 2.5
+
+func box_open() -> bool:
+	return cross_set and ring_set
+
+func reset_phrase() -> void:
+	notes = 0
+	wrong_note = false
 
 func shelf_complete() -> bool:
 	return returned_books.size() == MISSING_BOOKS.size()
@@ -55,19 +77,18 @@ func place_book(slot: int) -> String:
 func apply(adult: bool, action: String, index: int = 0) -> String:
 	match action:
 		"hour", "minute":
-			if not adult or night:
+			if adult or night or not clock_powered:
 				return "Цагийн зүү хөдлөхгүй байна."
 			if action == "hour":
 				hour = hour % 12 + 1
 			else:
 				tick = (tick + 1) % 12
 			night = hour == TARGET_HOUR and tick == TARGET_TICK
-		"reed":
-			if not adult:
-				reed = true
-		"battery":
-			if adult:
-				battery = true
+		"digital_clock":
+			if adult and not clock_powered:
+				if battery_count() == 0:
+					return "Цаг зайгүй байна."
+				clock_powered = true
 		"clear":
 			if adult:
 				digits = ""
@@ -80,14 +101,35 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 				digits = ""
 				if not computer:
 					return "Нууц код таарахгүй байна."
+		"listen":
+			if adult and computer:
+				heard = true
 		"note":
-			if adult or not reed or not computer or music or index not in range(4):
+			if adult or music or index not in range(2):
 				return ""
-			if MELODY[notes] != index:
-				notes = 0
-				return "Ая зөрлөө."
+			if not heard:
+				return "Бичлэг тоглоогүй байна."
+			wrong_note = wrong_note or MELODY[notes] != index
 			notes += 1
-			music = notes == MELODY.size()
+			if notes == MELODY.size():
+				music = not wrong_note
+				reset_phrase()
+				if not music:
+					return "Ая зөрлөө."
+		"take_cross":
+			if not adult and music:
+				cross_taken = true
+		"take_ring":
+			if not adult and shelf_complete():
+				ring_taken = true
+		"insert_cross":
+			if not cross_taken:
+				return "X дүрс алга."
+			cross_set = true
+		"insert_ring":
+			if not ring_taken:
+				return "O дүрс алга."
+			ring_set = true
 		"book":
 			if torch:
 				return ""
@@ -111,24 +153,14 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 				raised_spine = -1
 				torch = locks == BOOK_ORDER.size()
 		"torch":
-			if adult and torch:
-				if not battery:
+			if adult and torch and not light:
+				if battery_count() == 0:
 					return "Гар чийдэн зайгүй байна."
 				light = true
 		"remember":
 			if not adult and light:
 				remembered = true
-		"lift":
-			if not adult or not remembered:
-				return "Ёроолын хавтан гацчихаж."
-			lifted = true
 		"key":
-			if adult and lifted:
+			if box_open():
 				key = true
 	return ""
-
-func melody_text() -> String:
-	var names := PackedStringArray()
-	for i in MELODY:
-		names.append(COLORS[i])
-	return "   ·   ".join(names)

@@ -14,7 +14,9 @@
 
 [ext_resource type="Script" path="res://ui/arrow.gd" id="arrow"]
 [ext_resource type="Script" path="res://ui/feedback.gd" id="feedback"]
-[ext_resource type="Texture2D" path="res://assets/items/reed.svg" id="Reed"]
+[ext_resource type="Texture2D" path="res://assets/items/cross.png" id="cross"]
+[ext_resource type="Texture2D" path="res://assets/items/ring.png" id="ring"]
+[ext_resource type="Script" path="res://puzzles/recording.gd" id="recording"]
 [ext_resource type="Texture2D" path="res://assets/items/battery.svg" id="Battery"]
 [ext_resource type="Texture2D" path="res://assets/items/torch.svg" id="Torch"]
 [ext_resource type="Texture2D" path="res://assets/items/key.svg" id="Key"]
@@ -129,18 +131,6 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
 
-[node name="Time" type="Label" parent="Inspect"]
-offset_left = 190
-offset_top = 532
-offset_right = 1090
-offset_bottom = 591
-mouse_filter = 2
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.49, 0.85, 0.78, 1)
-
 [node name="Stars" instance=ExtResource("7") parent="Inspect"]
 visible = false
 
@@ -149,39 +139,29 @@ visible = false
 visible = false
 
 
+[node name="Recording" type="Button" parent="Inspect" groups=["interact"]]
+visible = false
+offset_left = 390
+offset_top = 280
+offset_right = 890
+offset_bottom = 412
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("recording")
+metadata/intent = "listen"
+
 [node name="Music" instance=ExtResource("9") parent="Inspect"]
 visible = false
 
 
 [node name="Clock" instance=ExtResource("10") parent="Inspect"]
 visible = false
-offset_left = 468
-offset_top = 174
-offset_right = 640
-offset_bottom = 346
-scale = Vector2(2, 2)
-
-[node name="HourStep" type="Button" parent="Inspect" groups=["interact"]]
-offset_left = 245
-offset_top = 323
-offset_right = 438
-offset_bottom = 383
-focus_mode = 0
-mouse_default_cursor_shape = 2
-metadata/intent = "hour"
-text = "Богино   +1"
-theme_override_font_sizes/font_size = 21
-
-[node name="MinuteStep" type="Button" parent="Inspect" groups=["interact"]]
-offset_left = 842
-offset_top = 323
-offset_right = 1035
-offset_bottom = 383
-focus_mode = 0
-mouse_default_cursor_shape = 2
-metadata/intent = "minute"
-text = "Урт   +5"
-theme_override_font_sizes/font_size = 21
+offset_left = 425
+offset_top = 116
+offset_right = 597
+offset_bottom = 288
+scale = Vector2(2.5, 2.5)
 
 [node name="Container" parent="Inspect" instance=ExtResource("6")]
 visible = false
@@ -213,14 +193,27 @@ offset_bottom = 700
 mouse_filter = 2
 theme_override_constants/separation = 18
 
-[node name="Reed" type="TextureRect" parent="Inventory"]
+[node name="Cross" type="TextureButton" parent="Inventory" groups=["interact"]]
 visible = false
-custom_minimum_size = Vector2(26, 52)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("Reed")
-expand_mode = 1
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("cross")
+ignore_texture_size = true
 stretch_mode = 5
+metadata/intent = "insert_cross"
+
+[node name="Ring" type="TextureButton" parent="Inventory" groups=["interact"]]
+visible = false
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("ring")
+ignore_texture_size = true
+stretch_mode = 5
+metadata/intent = "insert_ring"
 
 [node name="Book2" type="TextureButton" parent="Inventory" groups=["interact"]]
 visible = false
@@ -248,7 +241,18 @@ metadata/intent = "hold5"
 visible = false
 custom_minimum_size = Vector2(68, 52)
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 13
+texture = ExtResource("Battery")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SpareBattery" type="TextureRect" parent="Inventory"]
+visible = false
+custom_minimum_size = Vector2(68, 52)
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 13
 texture = ExtResource("Battery")
 expand_mode = 1
 stretch_mode = 5
