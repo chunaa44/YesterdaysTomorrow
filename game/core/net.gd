@@ -9,7 +9,7 @@ signal state_received(changes: Dictionary)
 signal failed(reason: String)
 signal connection_lost
 
-const SERVER_URL := "wss://yesterdays-tomorrow.onrender.com"
+const SERVER_URL := "wss://yesterdaystomorrow.onrender.com"
 
 var socket := WebSocketPeer.new()
 var was_open := false
