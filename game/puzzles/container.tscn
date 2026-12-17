@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/room/books.svg" id="1"]
+[ext_resource type="PackedScene" path="res://puzzles/adult_chest.tscn" id="adult_chest"]
 [ext_resource type="Texture2D" path="res://assets/items/battery.svg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/door/rocket.svg" id="3"]
 [ext_resource type="PackedScene" path="res://puzzles/shape_box.tscn" id="box"]
@@ -156,15 +156,6 @@ offset_bottom = 496
 mouse_filter = 2
 color = Color(1.0000, 0.8118, 0.4784, 1)
 
-[node name="Papers" type="TextureRect" parent="Tray"]
-offset_left = 365
-offset_top = 315
-offset_right = 553
-offset_bottom = 415
-mouse_filter = 2
-expand_mode = 1
-texture = ExtResource("1")
-
 [node name="Book2" type="TextureButton" parent="Tray" groups=["interact"]]
 visible = false
 offset_left = 436
@@ -216,4 +207,7 @@ stretch_mode = 5
 texture_normal = ExtResource("3")
 
 [node name="ShapeBox" parent="Tray" instance=ExtResource("box")]
+visible = false
+
+[node name="AdultChest" parent="." instance=ExtResource("adult_chest")]
 visible = false

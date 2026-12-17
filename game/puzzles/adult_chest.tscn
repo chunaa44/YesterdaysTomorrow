@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/adult/library/chest.png" id="front"]
+[ext_resource type="Texture2D" path="res://assets/adult/library/chest_lid.png" id="rim"]
+
+[node name="AdultChest" type="Control"]
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Lid" type="Control" parent="."]
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Frame" type="ColorRect" parent="Lid"]
+offset_left = 340
+offset_top = 132
+offset_right = 940
+offset_bottom = 256
+mouse_filter = 2
+color = Color(0.0784, 0.0745, 0.0980, 1)
+
+[node name="Panel" type="ColorRect" parent="Lid"]
+offset_left = 352
+offset_top = 142
+offset_right = 928
+offset_bottom = 236
+mouse_filter = 2
+color = Color(0.4275, 0.3765, 0.3569, 1)
+
+[node name="Inset" type="ColorRect" parent="Lid"]
+offset_left = 370
+offset_top = 161
+offset_right = 910
+offset_bottom = 218
+mouse_filter = 2
+color = Color(0.2824, 0.2431, 0.2392, 1)
+
+[node name="Rim" type="TextureRect" parent="Lid"]
+offset_left = 335
+offset_top = 86
+offset_right = 945
+offset_bottom = 152
+mouse_filter = 2
+texture = ExtResource("rim")
+expand_mode = 1
+
+[node name="HingeLeft" type="ColorRect" parent="Lid"]
+offset_left = 430
+offset_top = 212
+offset_right = 460
+offset_bottom = 246
+mouse_filter = 2
+color = Color(0.6706, 0.5725, 0.2902, 1)
+
+[node name="HingeRight" type="ColorRect" parent="Lid"]
+offset_left = 808
+offset_top = 212
+offset_right = 838
+offset_bottom = 246
+mouse_filter = 2
+color = Color(0.6706, 0.5725, 0.2902, 1)
+
+[node name="Tray" type="Control" parent="."]
+offset_right = 1280
+offset_bottom = 720
+mouse_filter = 2
+
+[node name="Outline" type="ColorRect" parent="Tray"]
+offset_left = 340
+offset_top = 236
+offset_right = 940
+offset_bottom = 405
+mouse_filter = 2
+color = Color(0.0784, 0.0745, 0.0980, 1)
+
+[node name="Edge" type="ColorRect" parent="Tray"]
+offset_left = 352
+offset_top = 248
+offset_right = 928
+offset_bottom = 393
+mouse_filter = 2
+color = Color(0.5686, 0.5176, 0.5020, 1)
+
+[node name="Interior" type="ColorRect" parent="Tray"]
+offset_left = 365
+offset_top = 261
+offset_right = 915
+offset_bottom = 380
+mouse_filter = 2
+color = Color(0.1686, 0.1412, 0.1529, 1)
+
+[node name="Base" type="ColorRect" parent="Tray"]
+offset_left = 378
+offset_top = 288
+offset_right = 902
+offset_bottom = 371
+mouse_filter = 2
+color = Color(0.3255, 0.2824, 0.2745, 1)
+
+[node name="Front" type="TextureRect" parent="Tray"]
+offset_left = 340
+offset_top = 393
+offset_right = 940
+offset_bottom = 601
+mouse_filter = 2
+texture = ExtResource("front")
+expand_mode = 1

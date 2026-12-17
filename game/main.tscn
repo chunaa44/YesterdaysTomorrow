@@ -17,7 +17,6 @@
 [ext_resource type="Script" uid="uid://c4kf07vld1ly3" path="res://ui/feedback.gd" id="feedback"]
 [ext_resource type="Texture2D" uid="uid://b85588puv00se" path="res://assets/child/library/book_green.png" id="green"]
 [ext_resource type="Texture2D" uid="uid://bp0kax37sy7e" path="res://assets/items/key.svg" id="Key"]
-[ext_resource type="Script" uid="uid://b4uo0y4xqm6nj" path="res://puzzles/recording.gd" id="recording"]
 [ext_resource type="Texture2D" uid="uid://cdw4rriepuxhe" path="res://assets/items/ring.png" id="ring"]
 [ext_resource type="Texture2D" uid="uid://dcljcia8gm8yf" path="res://assets/items/torch.svg" id="Torch"]
 [ext_resource type="Texture2D" uid="uid://iuns3ws2b3do" path="res://assets/child/library/lower_yellow.png" id="yellow"]
@@ -146,24 +145,6 @@ offset_bottom = 720.0
 
 [node name="Computer" parent="Inspect" unique_id=1893253477 instance=ExtResource("8")]
 visible = false
-anchors_preset = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1280.0
-offset_bottom = 720.0
-
-[node name="Recording" type="Button" parent="Inspect" unique_id=1474095871 groups=["interact"]]
-visible = false
-layout_mode = 0
-offset_left = 390.0
-offset_top = 280.0
-offset_right = 890.0
-offset_bottom = 412.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-flat = true
-script = ExtResource("recording")
-metadata/intent = "listen"
 
 [node name="Music" parent="Inspect" unique_id=1931941561 instance=ExtResource("9")]
 visible = false

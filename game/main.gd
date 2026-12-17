@@ -200,7 +200,8 @@ func _click(action: String, target := Rect2()) -> void:
 			_show_room(room)
 		"close":
 			$Inspect/Music.stop_audio()
-			progress.reset_phrase()
+			if not adult and $Inspect.page == "music":
+				progress.reset_phrase()
 			$Inspect.hide()
 		"listen":
 			if adult and progress.computer and $Inspect.visible and $Inspect.page == "pc":
