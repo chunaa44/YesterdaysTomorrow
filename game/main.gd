@@ -1,6 +1,7 @@
 extends Control
 
 const Progress = preload("res://core/progress.gd")
+const Lobby = preload("res://ui/lobby.gd")
 const INTRO := [
 	"Хуучин өрөөндөө ороогүй ямар их удсан юм бэ…",
 	"Хаалга түгжигдчихэж.",
@@ -25,6 +26,7 @@ func _ready() -> void:
 				button.mouse_exited.connect(_hover.bind(button, false))
 	_select_player(player_number)
 	Net.state_received.connect(_remote)
+	add_child(Lobby.new())
 
 func _pressed(button: BaseButton) -> void:
 	_click(str(button.get_meta("intent")), button.get_global_rect())

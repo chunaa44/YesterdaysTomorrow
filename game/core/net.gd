@@ -13,6 +13,7 @@ const SERVER_URL := "wss://yesterdaystomorrow.onrender.com"
 
 var socket := WebSocketPeer.new()
 var was_open := false
+var connecting := false
 var in_room := false
 var last := {}          # state as the server knows it
 var joined_state := {}  # state received when joining
@@ -23,6 +24,7 @@ var ping_time := 0.0
 func connect_to_server(url := SERVER_URL) -> void:
 	socket = WebSocketPeer.new()
 	was_open = false
+	connecting = true
 	in_room = false
 	last = {}
 	socket.connect_to_url(url)
@@ -85,6 +87,7 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_OPEN:
 		if not was_open:
 			was_open = true
+			connecting = false
 			for data in queue:
 				socket.send_text(JSON.stringify(data))
 			queue.clear()
@@ -94,8 +97,9 @@ func _process(delta: float) -> void:
 			socket.send_text(JSON.stringify({"type": "ping"}))
 		while socket.get_available_packet_count() > 0:
 			handle_message(socket.get_packet().get_string_from_utf8())
-	elif state == WebSocketPeer.STATE_CLOSED and was_open:
+	elif state == WebSocketPeer.STATE_CLOSED and (was_open or connecting):
 		was_open = false
+		connecting = false
 		in_room = false
 		connection_lost.emit()
 
@@ -117,3 +121,8 @@ func handle_message(text: String) -> void:
 			state_received.emit(msg["state"])
 		"error":
 			failed.emit(msg["reason"])
+		"joined":
+			in_room = true
+			joined_state = msg["state"]
+			last = joined_state.duplicate()
+			joined.emit(msg["partner_here"])
