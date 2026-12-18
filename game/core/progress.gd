@@ -10,7 +10,9 @@ const ORDER := [3, 1, 0, 2]
 const WORD := "ОРОЙ"
 const CHEST_CODE := "6812"
 const WATER_SECONDS := 3.0
-const BLOOM := 6
+const PLANT_LIMIT := 7
+const TARGET_LEAVES := 5
+const TARGET_STEMS := 3
 const MELODY := [0, 1, 0, 0, 1]
 const MISSING_BOOKS := {0: "desk", 2: "case", 5: "desk_lower"}
 const BOOK_ROUNDS := 6
@@ -48,7 +50,12 @@ var music := false
 var cross_taken := false
 var can_taken := false
 var watering := false
-var plant_stage := 0
+var leaves := 0
+var stems := 0
+# Adult applies growth in order, even if both players tap at once.
+var child_plant_taps := 0
+var child_reset_at := 0
+var applied_plant_taps := 0
 var adult_ring_taken := false
 var adult_ring_set := false
 var adult_key := false
@@ -56,6 +63,8 @@ var ring_taken := false
 var cross_set := false
 var ring_set := false
 var key := false
+var adult_door_open := false
+var child_door_open := false
 
 func poster_done() -> bool:
 	return poster_slots == STAR_COUNTS
@@ -87,18 +96,41 @@ func box_open() -> bool:
 func has_key(adult: bool) -> bool:
 	return adult_key if adult else key
 
+func sprouted() -> bool:
+	return stems > 0 or leaves > 0
+
+func bloomed() -> bool:
+	return leaves == TARGET_LEAVES and stems == TARGET_STEMS
+
+func apply_child_taps() -> void:
+	if applied_plant_taps >= child_plant_taps:
+		return
+	if child_reset_at > applied_plant_taps:
+		apply(false, "reset_plant")
+		applied_plant_taps = child_reset_at
+	# Repeated Child taps saturate both quantities within PLANT_LIMIT moves.
+	for i in mini(PLANT_LIMIT, child_plant_taps - applied_plant_taps):
+		touch_plant(false)
+	applied_plant_taps = child_plant_taps
+
+func sprout() -> void:
+	watering = false
+	stems = 1
+	leaves = 0
+
 func touch_plant(adult: bool) -> String:
-	if plant_stage == 0:
+	if not sprouted():
 		if adult:
 			if not can_taken:
 				return "Хөрс хуурай байна."
 			watering = true
 		elif watering:
-			plant_stage = 1
+			sprout()
 		return ""
-	# First the Child sprouts the stem. Left leaves grow on Adult turns.
-	if plant_stage < BLOOM and adult == (plant_stage % 2 == 1):
-		plant_stage += 1
+	if bloomed():
+		return ""
+	leaves = clampi(leaves + (2 if adult else -1), 0, PLANT_LIMIT)
+	stems = clampi(stems + (-1 if adult else 2), 0, PLANT_LIMIT)
 	return ""
 
 static func window_code() -> String:
@@ -248,6 +280,9 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 				adult_cross_taken = true
 			elif not adult and music:
 				cross_taken = true
+		"reset_plant":
+			if sprouted() and not bloomed():
+				sprout()
 		"plant":
 			return touch_plant(adult)
 		"book":
@@ -257,7 +292,7 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 					return "Энэ ном таарахгүй байна."
 				book_step += 1
 		"take_ring":
-			if adult and plant_stage == BLOOM:
+			if adult and bloomed():
 				adult_ring_taken = true
 			elif not adult and books_solved():
 				ring_taken = true
@@ -275,6 +310,13 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 				adult_ring_set = true
 			else:
 				ring_set = true
+		"door":
+			if not has_key(adult):
+				return "Хаалга түгжээтэй байна."
+			if adult:
+				adult_door_open = true
+			else:
+				child_door_open = true
 		"key":
 			if box_open():
 				if adult:

@@ -5,6 +5,17 @@ const Pickup = preload("res://puzzles/hidden_item.gd")
 var page := ""
 var opening: Tween
 
+func _ready() -> void:
+	$ResetPlant.draw.connect(_draw_reset)
+
+func _draw_reset() -> void:
+	var button := $ResetPlant as Button
+	var center := button.size * 0.5
+	button.draw_circle(center, 27, Color(0.1, 0.07, 0.06, 0.66))
+	var ink := Color("#fff2d6")
+	button.draw_arc(center, 14, -PI * 0.52, PI * 1.22, 32, ink, 4, true)
+	button.draw_colored_polygon(PackedVector2Array([Vector2(17, 14), Vector2(17, 29), Vector2(32, 29)]), ink)
+
 # Move the live plant so drops, leaves and the falling ring keep animating across zoom.
 func open_plant(plant: TextureButton, s: Progress, adult: bool) -> void:
 	var parent := plant.get_parent()
@@ -71,6 +82,7 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
 	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
+	$ResetPlant.visible = id == "plant" and s.sprouted() and not s.bloomed() and (s.leaves != 0 or s.stems != 1)
 	$Detail.visible = id in ["mirror", "digital_clock"]
 	$Board.visible = id == "study_board"
 	$Window.visible = id == "window"

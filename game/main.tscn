@@ -202,6 +202,18 @@ flat = true
 script = ExtResource("arrow")
 metadata/intent = "close"
 
+[node name="ResetPlant" type="Button" parent="Inspect" groups=["interact"]]
+visible = false
+layout_mode = 0
+offset_left = 835.0
+offset_top = 489.0
+offset_right = 901.0
+offset_bottom = 555.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+metadata/intent = "reset_plant"
+
 [node name="Inventory" type="HBoxContainer" parent="." unique_id=350396089]
 visible = false
 layout_mode = 0
@@ -338,3 +350,23 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 1280.0
 offset_bottom = 720.0
+
+[node name="Ending" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0, 0, 0, 1)
+
+[node name="Message" type="Label" parent="Ending"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 44
+text = "Тоглоом дууслаа"
+horizontal_alignment = 1
+vertical_alignment = 1

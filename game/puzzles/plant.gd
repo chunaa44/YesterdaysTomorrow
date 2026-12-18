@@ -1,24 +1,40 @@
 extends TextureButton
 
 const Progress = preload("res://core/progress.gd")
+# Stem centers measured in pot widths, heights relative to the tallest stem.
+const STEM_X := [0.0, -0.31, 0.31, -0.155, 0.155, -0.445, 0.445]
+const STEM_HEIGHT := [1.0, 0.34, 0.34, 0.68, 0.68, 0.2, 0.2]
 @export var adult := false
-@onready var leaves := [$LeafLeft, $LeafRight, $TopLeft, $TopRight]
+@onready var leaves: Array[TextureRect] = [$LeafLeft, $LeafRight, $TopLeft, $TopRight]
+@onready var stems: Array[TextureRect] = [$Stem]
 var previous: Progress
-var stage := -1
+var counts := Vector2i(-1, -1)
 var pouring := false
 var pour_time := 0.0
 var growth: Tween
 var ring_fall: Tween
 var landing: Vector2
+var base: Vector2
+var height: float
+var width: float
 
 func _ready() -> void:
 	set_process(false)
-	$Stem.pivot_offset = Vector2($Stem.size.x / 2, $Stem.size.y)
-	$Pot.pivot_offset = Vector2($Pot.size.x / 2, $Pot.size.y)
-	$Bloom.pivot_offset = $Bloom.size / 2
-	for i in leaves.size():
-		var leaf: TextureRect = leaves[i]
-		leaf.pivot_offset = Vector2(leaf.size.x if i % 2 == 0 else 0.0, leaf.size.y)
+	width = $Pot.size.x
+	base = Vector2(size.x * 0.5, $Pot.position.y + 2)
+	height = base.y - $Stem.position.y
+	for i in range(1, Progress.PLANT_LIMIT):
+		var stem := $Stem.duplicate() as TextureRect
+		add_child(stem)
+		move_child(stem, 1)
+		stems.append(stem)
+	for i in range(leaves.size(), Progress.PLANT_LIMIT):
+		var leaf := leaves[i % 2].duplicate() as TextureRect
+		add_child(leaf)
+		move_child(leaf, $Pot.get_index())
+		leaves.append(leaf)
+	$Pot.pivot_offset = $Pot.size * 0.5
+	$Bloom.pivot_offset = Vector2($Bloom.size.x / 2, $Bloom.size.y - 3)
 	if adult:
 		landing = $FlowerRing.position
 		$FlowerRing.pivot_offset = $FlowerRing.size / 2
@@ -30,20 +46,21 @@ func _has_point(point: Vector2) -> bool:
 func refresh(state: Progress) -> void:
 	if previous != state:
 		previous = state
-		stage = -1
+		counts = Vector2i(-1, -1)
 		if ring_fall:
 			ring_fall.kill()
 		_set_pour(false)
 	if pouring != state.watering:
 		_set_pour(state.watering)
-	if stage != state.plant_stage:
-		var animate := stage >= 0
-		stage = state.plant_stage
-		_grow(animate)
-		if adult and stage == Progress.BLOOM and not state.adult_ring_taken:
+	var next := Vector2i(state.leaves, state.stems)
+	if counts != next:
+		var animate := counts.x >= 0
+		_grow(next, state.bloomed(), animate)
+		counts = next
+		if adult and state.bloomed() and not state.adult_ring_taken:
 			_drop_ring(animate)
 	if adult:
-		$FlowerRing.visible = stage == Progress.BLOOM and not state.adult_ring_taken
+		$FlowerRing.visible = state.bloomed() and not state.adult_ring_taken
 
 func _set_pour(enabled: bool) -> void:
 	pouring = enabled
@@ -67,25 +84,59 @@ func _process(delta: float) -> void:
 	$Can.rotation = 1.10 * tilt
 	$Drops.emitting = pour_time >= 0.32 and remaining > $Drops.lifetime
 
-func _grow(animate: bool) -> void:
+func _grow(next: Vector2i, bloom: bool, animate: bool) -> void:
 	if growth:
 		growth.kill()
-	growth = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	$Stem.visible = stage > 0
-	var length := 1.0 if stage >= 4 else (0.59 if stage >= 2 else 0.39)
-	if stage <= 1:
-		$Stem.scale.y = 0.0
-	growth.tween_property($Stem, "scale:y", length, 0.24 if animate else 0.0)
+	if animate and (next.x > counts.x or next.y > counts.y or bloom):
+		growth = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for i in stems.size():
+		var stem := stems[i]
+		stem.visible = i < next.y
+		if not stem.visible:
+			continue
+		stem.size = Vector2(width * (0.115 if next.y <= 3 else 0.084), height * STEM_HEIGHT[i])
+		stem.pivot_offset = Vector2(stem.size.x * 0.5, stem.size.y)
+		stem.position = base + Vector2(STEM_X[i] * width, 0) - stem.pivot_offset
+		stem.scale = Vector2.ONE
+		if animate and i >= counts.y:
+			growth.tween_property(stem, "scale:y", 1.0, 0.22).from(0.0)
 	for i in leaves.size():
-		var leaf: TextureRect = leaves[i]
-		leaf.visible = stage >= i + 2
+		var leaf := leaves[i]
+		leaf.visible = i < next.x
+		if not leaf.visible:
+			continue
+		_place_leaf(leaf, i, next)
 		leaf.scale = Vector2.ONE
-		if animate and stage == i + 2:
-			growth.tween_property(leaf, "scale", Vector2.ONE, 0.25).from(Vector2.ZERO).set_delay(0.12)
-	$Bloom.visible = stage == Progress.BLOOM
+		if animate and i >= counts.x:
+			growth.tween_property(leaf, "scale", Vector2.ONE, 0.22).from(Vector2.ZERO)
+	$Bloom.visible = bloom
 	$Bloom.scale = Vector2.ONE
-	if animate and $Bloom.visible:
+	if animate and bloom:
 		growth.tween_property($Bloom, "scale", Vector2.ONE, 0.42).from(Vector2.ZERO).set_trans(Tween.TRANS_BACK)
+
+func _place_leaf(leaf: TextureRect, i: int, next: Vector2i) -> void:
+	var left := i % 2 == 0
+	var anchor := base
+	leaf.rotation = 0
+	if next.y == 0:
+		# With no stems the leaves spread out directly from the soil.
+		var spread := float(i) / (next.x - 1) * 2.0 - 1.0 if next.x > 1 else 0.0
+		var angle := spread * 0.95
+		leaf.size = Vector2(width * (0.21 if next.x > 5 else 0.27), height * 0.29)
+		leaf.rotation = angle + (1 if left else -1) * atan2(leaf.size.x, leaf.size.y)
+		anchor.x += spread * width * 0.39
+		anchor.y -= 1
+	elif i < 2 and next.y > i + 1:
+		leaf.size = Vector2(width * 0.34, height * 0.29)
+		anchor += Vector2(width * STEM_X[i + 1], -height * 0.29)
+	else:
+		var first := mini(next.y - 1, 2)
+		var rows := maxi(next.x - first, 1)
+		var gap := minf(0.15, 0.73 / rows)
+		anchor.y -= height * (0.77 - (i - first) * gap)
+		leaf.size = Vector2(width * (0.34 if rows <= 4 else 0.28), height * gap * 1.55)
+	leaf.pivot_offset = Vector2(leaf.size.x if left else 0.0, leaf.size.y)
+	leaf.position = anchor - leaf.pivot_offset
 
 func _drop_ring(animate: bool) -> void:
 	var token := $FlowerRing as TextureButton

@@ -4,7 +4,8 @@ const Progress = preload("res://core/progress.gd")
 const BLOOM = preload("res://assets/items/bloom.png")
 const POT = preload("res://assets/adult/library/pot.png")
 const LEFT_LEAF = preload("res://assets/adult/library/leaf_left.png")
-const RIGHT_LEAF = preload("res://assets/child/bedroom/leaf_right.png")
+const RIGHT_LEAF = preload("res://assets/adult/library/leaf_right.png")
+const STEM = preload("res://assets/adult/library/stem.png")
 const INK := Color("#37324b")
 # Red pin center within the paper texture, independent of the scene layout.
 const PIN_UV := Vector2(0.5, 0.105)
@@ -174,13 +175,16 @@ func _order(view: Control) -> void:
 
 # The stem meets at the paper edges when the two sheets overlap up to the pin.
 func _plant_hint(view: Control, top: bool) -> void:
-	var green := Color("#466742")
-	var base := 216 if top else 125
-	view.draw_rect(Rect2(104, 86 if top else 27, 12, base - (86 if top else 27)), green)
-	var y := 144 if top else 63
-	view.draw_texture_rect(LEFT_LEAF, Rect2(50, y, 57, 47), false)
-	view.draw_texture_rect(RIGHT_LEAF, Rect2(113, y - 28, 63, 44), false)
 	if top:
-		view.draw_texture_rect(BLOOM, Rect2(67, 36, 86, 84), false)
+		view.draw_texture_rect(STEM, Rect2(103, 93, 14, 123), false)
+		view.draw_texture_rect(LEFT_LEAF, Rect2(60, 111, 48, 40), false)
+		view.draw_texture_rect(RIGHT_LEAF, Rect2(112, 134, 48, 40), false)
+		view.draw_texture_rect(LEFT_LEAF, Rect2(60, 157, 48, 40), false)
+		view.draw_texture_rect(BLOOM, Rect2(73, 33, 74, 72), false)
 	else:
+		view.draw_texture_rect(STEM, Rect2(103, 25, 14, 105), false)
+		for x in [68, 138]:
+			view.draw_texture_rect(STEM, Rect2(x, 58, 14, 72), false)
+		view.draw_texture_rect(LEFT_LEAF, Rect2(26, 32, 48, 40), false)
+		view.draw_texture_rect(RIGHT_LEAF, Rect2(146, 32, 48, 40), false)
 		view.draw_texture_rect(POT, Rect2(54, 121, 112, 83), false)
