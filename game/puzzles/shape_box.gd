@@ -4,13 +4,14 @@ const Progress = preload("res://core/progress.gd")
 var opening: Tween
 var opened := false
 
-func refresh(state: Progress) -> void:
-	$Lid/Cross.visible = state.cross_set
-	$Lid/Ring.visible = state.ring_set
-	$Key.visible = state.box_open() and not state.key
-	if opened == state.box_open():
+func refresh(state: Progress, adult: bool) -> void:
+	$Lid/Cross.visible = state.adult_cross_set if adult else state.cross_set
+	$Lid/Ring.visible = state.adult_ring_set if adult else state.ring_set
+	var unlocked := state.box_open()
+	$Key.visible = unlocked and not state.has_key(adult)
+	if opened == unlocked:
 		return
-	opened = state.box_open()
+	opened = unlocked
 	if opening:
 		opening.kill()
 	$Lid.show()

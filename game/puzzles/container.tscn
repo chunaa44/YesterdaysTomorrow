@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://puzzles/hidden_item.gd" id="pickup"]
 [ext_resource type="PackedScene" path="res://puzzles/adult_chest.tscn" id="adult_chest"]
-[ext_resource type="Texture2D" path="res://assets/items/battery.svg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/door/rocket.svg" id="3"]
 [ext_resource type="PackedScene" path="res://puzzles/shape_box.tscn" id="box"]
 [ext_resource type="Texture2D" path="res://assets/child/library/book_green.png" id="green"]
 [ext_resource type="Texture2D" path="res://assets/child/library/lower_yellow.png" id="yellow"]
@@ -182,29 +181,47 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "take5"
 
-[node name="Battery" type="TextureButton" parent="Tray" groups=["interact"]]
-offset_left = 673
+[node name="Battery" type="TextureButton" parent="Tray"]
+offset_left = 558
 offset_top = 319
-offset_right = 837
+offset_right = 722
 offset_bottom = 415
+rotation = 0
+pivot_offset = Vector2(82, 48)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "battery"
 ignore_texture_size = true
-stretch_mode = 5
-texture_normal = ExtResource("2")
+script = ExtResource("pickup")
+item = 0
+hiding_place = "drawer"
 
-[node name="Note" type="TextureButton" parent="Tray" groups=["interact"]]
-offset_left = 686
-offset_top = 292
-offset_right = 840
-offset_bottom = 435
+[node name="Paper3" type="TextureButton" parent="Tray"]
+offset_left = 597
+offset_top = 318
+offset_right = 697
+offset_bottom = 406
+rotation = -0.12
+pivot_offset = Vector2(50, 44)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-metadata/intent = "note_hint"
 ignore_texture_size = true
-stretch_mode = 5
-texture_normal = ExtResource("3")
+script = ExtResource("pickup")
+item = 3
+hiding_place = "desk_lower"
+
+[node name="Paper5" type="TextureButton" parent="Tray"]
+offset_left = 357
+offset_top = 324
+offset_right = 447
+offset_bottom = 403
+rotation = -0.12
+pivot_offset = Vector2(45, 39.5)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("pickup")
+item = 5
+hiding_place = "compartment"
 
 [node name="ShapeBox" parent="Tray" instance=ExtResource("box")]
 visible = false

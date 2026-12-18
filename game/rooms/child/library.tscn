@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bskladb4s5dtm"]
 
+[ext_resource type="Script" path="res://rooms/books.gd" id="books"]
 [ext_resource type="Texture2D" uid="uid://dppxxlmnw48vo" path="res://assets/child/library/bookcase.png" id="bookcase"]
 [ext_resource type="Texture2D" uid="uid://dkg343bydd047" path="res://assets/child/library/book_blue.png" id="book_blue"]
 [ext_resource type="Texture2D" uid="uid://b85588puv00se" path="res://assets/child/library/book_green.png" id="book_green"]
@@ -12,9 +13,9 @@
 [ext_resource type="Texture2D" uid="uid://h06ybhdo2mhc" path="res://assets/child/library/lower_green.png" id="lower_green"]
 [ext_resource type="Texture2D" uid="uid://b8kgkeduddexp" path="res://assets/child/library/lower_red.png" id="lower_red"]
 [ext_resource type="Texture2D" uid="uid://iuns3ws2b3do" path="res://assets/child/library/lower_yellow.png" id="lower_yellow"]
-[ext_resource type="Texture2D" path="res://assets/child/library/two_keys.png" id="music_box"]
-[ext_resource type="Texture2D" path="res://assets/items/ring.png" id="ring"]
-[ext_resource type="Texture2D" path="res://assets/child/door/poster.png" id="poster"]
+[ext_resource type="Texture2D" uid="uid://bafk63ufm72xe" path="res://assets/child/library/two_keys.png" id="music_box"]
+[ext_resource type="Texture2D" uid="uid://dto744haif73c" path="res://assets/child/door/poster.png" id="poster"]
+[ext_resource type="Texture2D" uid="uid://cdw4rriepuxhe" path="res://assets/items/ring.png" id="ring"]
 [ext_resource type="Texture2D" uid="uid://dytaqc62dxlf4" path="res://assets/child/door/background.png" id="wall"]
 
 [node name="Library" type="Control" unique_id=1248536644]
@@ -49,41 +50,50 @@ anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
+script = ExtResource("books")
 
-[node name="Gap2" type="TextureButton" parent="Books" unique_id=60320390 groups=["interact"]]
-modulate = Color(1, 1, 1, 0.25)
+[node name="Gap0" type="TextureButton" parent="Books" groups=["interact"]]
 layout_mode = 0
-offset_left = 337
-offset_top = 368
-offset_right = 381
-offset_bottom = 464
+offset_left = 225.0
+offset_top = 368.0
+offset_right = 269.0
+offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_hover = ExtResource("book_green")
+ignore_texture_size = true
+metadata/intent = "place0"
+
+[node name="Gap2" type="TextureButton" parent="Books" unique_id=60320390 groups=["interact"]]
+layout_mode = 0
+offset_left = 337.0
+offset_top = 368.0
+offset_right = 381.0
+offset_bottom = 464.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "place2"
 
 [node name="Gap5" type="TextureButton" parent="Books" unique_id=1126994952 groups=["interact"]]
-modulate = Color(1, 1, 1, 0.25)
 layout_mode = 0
-offset_left = 281
-offset_top = 513
-offset_right = 325
-offset_bottom = 612
+offset_left = 281.0
+offset_top = 513.0
+offset_right = 325.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_hover = ExtResource("lower_yellow")
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "place5"
 
 [node name="Book0" type="TextureButton" parent="Books" unique_id=1180622933 groups=["interact"]]
+visible = false
 layout_mode = 0
-offset_left = 225
-offset_top = 368
-offset_right = 269
-offset_bottom = 464
+offset_left = 225.0
+offset_top = 368.0
+offset_right = 269.0
+offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("book_red")
@@ -93,10 +103,10 @@ metadata/intent = "book0"
 
 [node name="Book1" type="TextureButton" parent="Books" unique_id=1375202153 groups=["interact"]]
 layout_mode = 0
-offset_left = 281
-offset_top = 368
-offset_right = 325
-offset_bottom = 464
+offset_left = 281.0
+offset_top = 368.0
+offset_right = 325.0
+offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("book_yellow")
@@ -107,10 +117,10 @@ metadata/intent = "book1"
 [node name="Book2" type="TextureButton" parent="Books" unique_id=1150150049 groups=["interact"]]
 visible = false
 layout_mode = 0
-offset_left = 337
-offset_top = 368
-offset_right = 381
-offset_bottom = 464
+offset_left = 337.0
+offset_top = 368.0
+offset_right = 381.0
+offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("book_green")
@@ -120,10 +130,10 @@ metadata/intent = "book2"
 
 [node name="Book3" type="TextureButton" parent="Books" unique_id=2071753277 groups=["interact"]]
 layout_mode = 0
-offset_left = 393
-offset_top = 368
-offset_right = 437
-offset_bottom = 464
+offset_left = 393.0
+offset_top = 368.0
+offset_right = 437.0
+offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("book_blue")
@@ -133,10 +143,10 @@ metadata/intent = "book3"
 
 [node name="Book4" type="TextureButton" parent="Books" unique_id=1766398737 groups=["interact"]]
 layout_mode = 0
-offset_left = 225
-offset_top = 513
-offset_right = 269
-offset_bottom = 612
+offset_left = 225.0
+offset_top = 513.0
+offset_right = 269.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("lower_red")
@@ -147,10 +157,10 @@ metadata/intent = "book4"
 [node name="Book5" type="TextureButton" parent="Books" unique_id=1616717627 groups=["interact"]]
 visible = false
 layout_mode = 0
-offset_left = 281
-offset_top = 513
-offset_right = 325
-offset_bottom = 612
+offset_left = 281.0
+offset_top = 513.0
+offset_right = 325.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("lower_yellow")
@@ -160,10 +170,10 @@ metadata/intent = "book5"
 
 [node name="Book6" type="TextureButton" parent="Books" unique_id=2140386504 groups=["interact"]]
 layout_mode = 0
-offset_left = 337
-offset_top = 513
-offset_right = 381
-offset_bottom = 612
+offset_left = 337.0
+offset_top = 513.0
+offset_right = 381.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("lower_green")
@@ -173,10 +183,10 @@ metadata/intent = "book6"
 
 [node name="Book7" type="TextureButton" parent="Books" unique_id=1429768861 groups=["interact"]]
 layout_mode = 0
-offset_left = 393
-offset_top = 513
-offset_right = 437
-offset_bottom = 612
+offset_left = 393.0
+offset_top = 513.0
+offset_right = 437.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("lower_blue")
@@ -184,12 +194,12 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "book7"
 
-[node name="Photo" type="TextureButton" parent="." groups=["interact"]]
+[node name="Photo" type="TextureButton" parent="." unique_id=462271888 groups=["interact"]]
 layout_mode = 0
-offset_left = 782
-offset_top = 214
-offset_right = 1026
-offset_bottom = 396
+offset_left = 782.0
+offset_top = 214.0
+offset_right = 1026.0
+offset_bottom = 396.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("poster")
@@ -236,12 +246,13 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "music"
 
-[node name="Ring" type="TextureButton" parent="." groups=["interact"]]
+[node name="Ring" type="TextureButton" parent="." unique_id=1896638790 groups=["interact"]]
 visible = false
-offset_left = 294
-offset_top = 54
-offset_right = 368
-offset_bottom = 129
+layout_mode = 0
+offset_left = 406.0
+offset_top = 574.0
+offset_right = 444.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("ring")

@@ -30,6 +30,19 @@ func connect_to_server(url := SERVER_URL) -> void:
 	socket.connect_to_url(url)
 
 
+func leave_room() -> void:
+	# A deliberate exit must not trigger the lobby's reconnect logic.
+	was_open = false
+	connecting = false
+	in_room = false
+	queue.clear()
+	last.clear()
+	joined_state.clear()
+	ping_time = 0.0
+	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		socket.close()
+
+
 func create_room() -> void:
 	send({"type": "create"})
 
