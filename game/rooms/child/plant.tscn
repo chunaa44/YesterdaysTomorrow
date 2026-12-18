@@ -7,6 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://d27ml2lm4nnkh" path="res://assets/child/bedroom/pot.png" id="pot"]
 [ext_resource type="Texture2D" uid="uid://ca6vetagv77mm" path="res://assets/child/bedroom/stem.png" id="stem"]
 
+[ext_resource type="Script" path="res://puzzles/plant.gd" id="growth"]
+[ext_resource type="Texture2D" path="res://assets/items/bloom.png" id="bloom"]
+
 [node name="Plant" type="TextureButton" unique_id=442216252 groups=["interact"]]
 texture_filter = 1
 offset_right = 144.0
@@ -14,9 +17,11 @@ offset_bottom = 183.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 ignore_texture_size = true
+script = ExtResource("growth")
 metadata/intent = "plant"
 
 [node name="Stem" type="TextureRect" parent="." unique_id=2133203678]
+visible = false
 layout_mode = 0
 offset_left = 64.0
 offset_top = 45.0
@@ -27,6 +32,7 @@ texture = ExtResource("stem")
 expand_mode = 1
 
 [node name="TopLeft" type="TextureRect" parent="." unique_id=1702322619]
+visible = false
 layout_mode = 0
 offset_left = 44.0
 offset_top = 38.0
@@ -37,6 +43,7 @@ texture = ExtResource("leaf_top_left")
 expand_mode = 1
 
 [node name="TopRight" type="TextureRect" parent="." unique_id=1304477182]
+visible = false
 layout_mode = 0
 offset_left = 75.0
 offset_top = 38.0
@@ -47,6 +54,7 @@ texture = ExtResource("leaf_top_right")
 expand_mode = 1
 
 [node name="LeafLeft" type="TextureRect" parent="." unique_id=918671502]
+visible = false
 layout_mode = 0
 offset_left = 46.0
 offset_top = 83.0
@@ -57,6 +65,7 @@ texture = ExtResource("leaf_left")
 expand_mode = 1
 
 [node name="LeafRight" type="TextureRect" parent="." unique_id=1638764713]
+visible = false
 layout_mode = 0
 offset_left = 78.0
 offset_top = 85.0
@@ -74,4 +83,15 @@ offset_right = 116.0
 offset_bottom = 183.0
 mouse_filter = 2
 texture = ExtResource("pot")
+expand_mode = 1
+
+[node name="Bloom" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 48
+offset_top = 1
+offset_right = 96
+offset_bottom = 50
+mouse_filter = 2
+texture = ExtResource("bloom")
 expand_mode = 1

@@ -1,40 +1,62 @@
 [gd_scene format=3 uid="uid://ba8055ha82vn2"]
 
-[ext_resource type="Texture2D" path="res://assets/adult/door/background.png" id="wall"]
-[ext_resource type="Texture2D" path="res://assets/adult/bedroom/single_bed.png" id="bed"]
-[ext_resource type="Texture2D" path="res://assets/adult/bedroom/pillow.png" id="pillow"]
-[ext_resource type="Texture2D" path="res://assets/adult/door/cabinet.png" id="cabinet"]
-[ext_resource type="Texture2D" path="res://assets/adult/door/drawer.png" id="drawer"]
-[ext_resource type="Texture2D" path="res://assets/adult/bedroom/digital_clock.png" id="clock"]
-[ext_resource type="Script" path="res://rooms/adult/digital_display.gd" id="display"]
+[ext_resource type="Texture2D" uid="uid://d4efe1x7mc45r" path="res://assets/adult/bedroom/single_bed.png" id="bed"]
+[ext_resource type="Texture2D" uid="uid://bfkmdkmr225tg" path="res://assets/adult/door/cabinet.png" id="cabinet"]
+[ext_resource type="Texture2D" uid="uid://cqsbgsr6gh5qn" path="res://assets/adult/bedroom/digital_clock.png" id="clock"]
+[ext_resource type="Script" uid="uid://cnpbkqwxfcbga" path="res://rooms/adult/digital_display.gd" id="display"]
+[ext_resource type="Texture2D" uid="uid://cyxemirtvixab" path="res://assets/adult/door/drawer.png" id="drawer"]
+[ext_resource type="Script" uid="uid://d1gh1iop1dudf" path="res://puzzles/hidden_item.gd" id="pickup"]
+[ext_resource type="Texture2D" uid="uid://dqtk6ugvtmcff" path="res://assets/adult/bedroom/pillow.png" id="pillow"]
+[ext_resource type="Texture2D" uid="uid://dsvwmrxmbjnin" path="res://assets/adult/door/background.png" id="wall"]
 
-[node name="Bedroom" type="Control"]
+[node name="Bedroom" type="Control" unique_id=64876692]
 texture_filter = 1
-offset_right = 1280
-offset_bottom = 720
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 
-[node name="Backdrop" type="TextureRect" parent="."]
-offset_right = 1280
-offset_bottom = 720
+[node name="Backdrop" type="TextureRect" parent="." unique_id=823752105]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
 mouse_filter = 2
 texture = ExtResource("wall")
 expand_mode = 1
 
-[node name="Bed" type="TextureRect" parent="."]
-offset_left = 122
-offset_top = 420
-offset_right = 800
-offset_bottom = 672
+[node name="Bed" type="TextureRect" parent="." unique_id=1409827018]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 420.0
+offset_right = 800.0
+offset_bottom = 672.0
 mouse_filter = 2
 texture = ExtResource("bed")
 expand_mode = 1
 
-[node name="Pillow" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 193
-offset_top = 482
-offset_right = 322
-offset_bottom = 550
+[node name="Paper4" type="TextureButton" parent="." unique_id=769793782]
+layout_mode = 0
+offset_left = 222.0
+offset_top = 486.0
+offset_right = 288.0
+offset_bottom = 544.0
+rotation = -0.12
+pivot_offset = Vector2(33, 29)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("pickup")
+item = 4
+hiding_place = "pillow"
+side_view = null
+
+[node name="Pillow" type="TextureButton" parent="." unique_id=2080745038 groups=["interact"]]
+layout_mode = 0
+offset_left = 193.0
+offset_top = 482.0
+offset_right = 322.0
+offset_bottom = 550.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("pillow")
@@ -42,20 +64,22 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "pillow"
 
-[node name="Cabinet" type="TextureRect" parent="."]
-offset_left = 848
-offset_top = 470
-offset_right = 1104
-offset_bottom = 672
+[node name="Cabinet" type="TextureRect" parent="." unique_id=1763599614]
+layout_mode = 0
+offset_left = 848.0
+offset_top = 470.0
+offset_right = 1104.0
+offset_bottom = 672.0
 mouse_filter = 2
 texture = ExtResource("cabinet")
 expand_mode = 1
 
-[node name="Drawer" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 877
-offset_top = 514
-offset_right = 1075
-offset_bottom = 628
+[node name="Drawer" type="TextureButton" parent="." unique_id=425015441 groups=["interact"]]
+layout_mode = 0
+offset_left = 877.0
+offset_top = 514.0
+offset_right = 1075.0
+offset_bottom = 628.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("drawer")
@@ -63,11 +87,12 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "nightstand"
 
-[node name="Clock" type="TextureButton" parent="." groups=["interact"]]
-offset_left = 886
-offset_top = 391
-offset_right = 1066
-offset_bottom = 471
+[node name="Clock" type="TextureButton" parent="." unique_id=834037713 groups=["interact"]]
+layout_mode = 0
+offset_left = 886.0
+offset_top = 391.0
+offset_right = 1066.0
+offset_bottom = 471.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("clock")
@@ -75,11 +100,25 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "digital_clock"
 
-[node name="Display" type="Control" parent="Clock"]
+[node name="Display" type="Control" parent="Clock" unique_id=639106663]
 visible = false
-offset_left = 16
-offset_top = 23
-offset_right = 164
-offset_bottom = 67
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 23.0
+offset_right = 164.0
+offset_bottom = 67.0
 mouse_filter = 2
 script = ExtResource("display")
+
+[node name="WateringCan" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 1118.0
+offset_top = 600.0
+offset_right = 1238.0
+offset_bottom = 672.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("pickup")
+item = 1
+hiding_place = "room"

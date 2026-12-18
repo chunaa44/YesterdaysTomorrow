@@ -5,15 +5,48 @@
 [ext_resource type="Texture2D" uid="uid://blaopcttr2om" path="res://assets/adult/library/pot.png" id="pot"]
 [ext_resource type="Texture2D" uid="uid://bnt0mnlajo2y0" path="res://assets/adult/library/stem.png" id="stem"]
 
-[node name="Plant" type="Control" unique_id=739423175]
+[ext_resource type="Script" path="res://puzzles/plant.gd" id="growth"]
+[ext_resource type="Texture2D" path="res://assets/items/bloom.png" id="bloom"]
+[ext_resource type="Texture2D" path="res://assets/items/watering_can.png" id="can"]
+[ext_resource type="Texture2D" path="res://assets/items/ring.png" id="ring"]
+
+[sub_resource type="Gradient" id="water"]
+offsets = PackedFloat32Array(0, 0.65, 0.87, 1)
+colors = PackedColorArray(0.66, 0.94, 1, 1, 0.22, 0.72, 1, 1, 0.11, 0.48, 0.94, 1, 0.11, 0.48, 0.94, 0)
+
+[sub_resource type="GradientTexture2D" id="drop"]
+gradient = SubResource("water")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="rain"]
+particle_flag_disable_z = true
+direction = Vector3(0.18, 1, 0)
+spread = 14.0
+initial_velocity_min = 15.0
+initial_velocity_max = 21.0
+gravity = Vector3(0, 210, 0)
+scale_min = 0.105
+scale_max = 0.155
+
+[node name="Plant" type="TextureButton" unique_id=739423175 groups=["interact"]]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 0
 offset_right = 88.0
 offset_bottom = 104.0
-mouse_filter = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("growth")
+adult = true
+metadata/intent = "plant"
 
 [node name="Stem" type="TextureRect" parent="." unique_id=1732012170]
+visible = false
 layout_mode = 0
 offset_left = 40.0
 offset_top = 30.0
@@ -23,7 +56,8 @@ mouse_filter = 2
 texture = ExtResource("stem")
 expand_mode = 1
 
-[node name="LeafLeft" type="TextureRect" parent="." unique_id=1104066328]
+[node name="TopLeft" type="TextureRect" parent="." unique_id=1104066328]
+visible = false
 layout_mode = 0
 offset_left = 25.0
 offset_top = 23.0
@@ -33,15 +67,49 @@ mouse_filter = 2
 texture = ExtResource("leaf_left")
 expand_mode = 1
 
-[node name="LeafRight" type="TextureRect" parent="." unique_id=1106488610]
+[node name="TopRight" type="TextureRect" parent="." unique_id=1106488610]
+visible = false
 layout_mode = 0
 offset_left = 45.0
-offset_top = 33.0
+offset_top = 23.0
 offset_right = 66.0
-offset_bottom = 49.0
+offset_bottom = 39.0
 mouse_filter = 2
 texture = ExtResource("leaf_right")
 expand_mode = 1
+
+[node name="LeafLeft" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 27
+offset_top = 40
+offset_right = 42
+offset_bottom = 53
+mouse_filter = 2
+texture = ExtResource("leaf_left")
+expand_mode = 1
+
+[node name="LeafRight" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 46
+offset_top = 41
+offset_right = 63
+offset_bottom = 54
+mouse_filter = 2
+texture = ExtResource("leaf_right")
+expand_mode = 1
+
+[node name="Drops" type="GPUParticles2D" parent="."]
+position = Vector2(44, 36)
+emitting = false
+amount = 6
+texture = SubResource("drop")
+lifetime = 0.45
+visibility_rect = Rect2(-32, -20, 64, 90)
+local_coords = true
+process_material = SubResource("rain")
+fixed_fps = 60
 
 [node name="Pot" type="TextureRect" parent="." unique_id=2010162028]
 layout_mode = 0
@@ -52,3 +120,40 @@ offset_bottom = 104.0
 mouse_filter = 2
 texture = ExtResource("pot")
 expand_mode = 1
+
+[node name="Bloom" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 28
+offset_top = 0
+offset_right = 60
+offset_bottom = 33
+mouse_filter = 2
+texture = ExtResource("bloom")
+expand_mode = 1
+
+[node name="Can" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -8
+offset_top = -7
+offset_right = 54
+offset_bottom = 30
+mouse_filter = 2
+texture = ExtResource("can")
+expand_mode = 1
+pivot_offset = Vector2(24, 21)
+
+[node name="FlowerRing" type="TextureButton" parent="." groups=["interact"]]
+visible = false
+layout_mode = 0
+offset_left = -50
+offset_top = 70
+offset_right = -16
+offset_bottom = 104
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("ring")
+ignore_texture_size = true
+stretch_mode = 0
+metadata/intent = "take_ring"

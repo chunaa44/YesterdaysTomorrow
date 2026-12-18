@@ -33,6 +33,14 @@ mouse_filter = 2
 texture = ExtResource("frame")
 expand_mode = 1
 
+[node name="Doorway" type="ColorRect" parent="."]
+offset_left = 663
+offset_top = 121
+offset_right = 950
+offset_bottom = 669
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="Door" type="TextureButton" parent="." groups=["interact"]]
 offset_left = 661
 offset_top = 120

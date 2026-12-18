@@ -2,14 +2,19 @@ extends RefCounted
 ## Only failed interactions return a message. Success is visible in the room.
 const TARGET_HOUR := 9
 const TARGET_TICK := 6
-const PIN := "5219"
+# Window panes are indexed in reading order. Both boards and the laptop use these values.
+enum Shape { SQUARE, MOON, CIRCLE, TRIANGLE }
+const PANES := [Shape.SQUARE, Shape.MOON, Shape.CIRCLE, Shape.TRIANGLE]
+const CORNERS := [4, 0, 0, 3]
+const ORDER := [3, 1, 0, 2]
+const WORD := "ОРОЙ"
+const CHEST_CODE := "6812"
+const WATER_SECONDS := 3.0
+const BLOOM := 6
 const MELODY := [0, 1, 0, 0, 1]
-const COLORS := ["Улаан", "Шар", "Ногоон", "Цэнхэр"]
-const BOOK_LINK := [2, 0, 3, 1]
-const BOOK_ORDER := [1, 3, 0, 2]
-const MISSING_BOOKS := {2: "case", 5: "desk_lower"}
+const MISSING_BOOKS := {0: "desk", 2: "case", 5: "desk_lower"}
+const BOOK_ROUNDS := 6
 const STAR_COUNTS := [4, 1, 5, 2, 6, 3]
-const PAPER_SOURCES := {"pillow": 4, "nightstand": 6, "desk_lower": 3, "case": 2, "compartment": 5}
 
 var found_papers: Array[int] = []
 var poster_slots: Array[int] = [0, 1, 0, 0, 0, 0]
@@ -17,36 +22,46 @@ var poster_slots: Array[int] = [0, 1, 0, 0, 0, 0]
 var carried_books: Array[int] = []
 var returned_books: Array[int] = []
 var held_book := -1
-var raised_spine := -1
+var book_order: Array[int] = []
+var book_step := 0
 
 var hour := 1
 var tick := 3
 var night := false
 var clock_powered := false
-var battery_sources: Array[String] = []
+var battery_taken := false
 var digits := ""
 var computer := false
+# Flat x,y pairs survive the JSON relay. The two players move independent boards.
+var child_pins: Array[int] = []
+var adult_pins: Array[int] = []
+var child_layers: Array[int] = []
+var adult_layers: Array[int] = []
+var word_found := false
+var chest_open := false
+var adult_cross_taken := false
+var adult_cross_set := false
 var heard := false
 var notes := 0
 var wrong_note := false
 var music := false
 var cross_taken := false
+var can_taken := false
+var watering := false
+var plant_stage := 0
+var adult_ring_taken := false
+var adult_ring_set := false
+var adult_key := false
 var ring_taken := false
 var cross_set := false
 var ring_set := false
-var book := -1
-var locks := 0
-var torch := false
-var light := false
-var remembered := false
 var key := false
 
 func poster_done() -> bool:
 	return poster_slots == STAR_COUNTS
 
-func collect_paper(source: String) -> void:
-	var number: int = PAPER_SOURCES.get(source, 0)
-	if number > 0 and number not in found_papers:
+func collect_paper(number: int) -> void:
+	if number in range(2, 7) and number not in found_papers:
 		found_papers.append(number)
 
 func place_paper(number: int, slot: int) -> bool:
@@ -61,17 +76,88 @@ func place_paper(number: int, slot: int) -> bool:
 	return true
 
 func battery_count() -> int:
-	return battery_sources.size() - int(clock_powered) - int(light)
-
-func take_battery(source: String) -> void:
-	if source in ["drawer", "nightstand"] and source not in battery_sources:
-		battery_sources.append(source)
+	return int(battery_taken and not clock_powered)
 
 func hour_angle() -> float:
 	return hour * 30.0 + tick * 2.5
 
 func box_open() -> bool:
-	return cross_set and ring_set
+	return adult_cross_set and adult_ring_set and cross_set and ring_set
+
+func has_key(adult: bool) -> bool:
+	return adult_key if adult else key
+
+func touch_plant(adult: bool) -> String:
+	if plant_stage == 0:
+		if adult:
+			if not can_taken:
+				return "Хөрс хуурай байна."
+			watering = true
+		elif watering:
+			plant_stage = 1
+		return ""
+	# First the Child sprouts the stem. Left leaves grow on Adult turns.
+	if plant_stage < BLOOM and adult == (plant_stage % 2 == 1):
+		plant_stage += 1
+	return ""
+
+static func window_code() -> String:
+	var code := ""
+	for pane in ORDER:
+		code += str(CORNERS[PANES[pane]])
+	return code
+
+func board_solved() -> bool:
+	return word_found
+
+func paper_layers(adult: bool) -> Array[int]:
+	return adult_layers if adult else child_layers
+
+func pin_at(adult: bool, piece: int) -> Vector2:
+	var pins := adult_pins if adult else child_pins
+	return Vector2(pins[2 * piece], pins[2 * piece + 1])
+
+func clamp_pin(adult: bool, point: Vector2) -> Vector2:
+	# The cork inset and pin radius differ slightly on the two 740 x 570 boards.
+	var inset := Vector2(98, 87) if adult else Vector2(78, 71)
+	var limit := Vector2(740, 570) - inset
+	if adult:
+		limit.y -= 12 # Allow room for the larger paper at the bottom of the screen.
+	return point.round().clamp(inset, limit)
+
+func move_paper(adult: bool, piece: int, point: Vector2) -> void:
+	if piece not in range(4):
+		return
+	var pin := clamp_pin(adult, point)
+	var pins := adult_pins if adult else child_pins
+	pins[2 * piece] = int(pin.x)
+	pins[2 * piece + 1] = int(pin.y)
+	var layers := paper_layers(adult)
+	layers.erase(piece)
+	layers.append(piece)
+	if adult or board_solved():
+		return
+	# Read left to right anywhere on the board. Keep the laptop enabled after the first solve.
+	var order := child_layers.duplicate()
+	order.sort_custom(func(a: int, b: int): return child_pins[2*a] < child_pins[2*b])
+	# The letters must be readable as one loose row, without snapping the notes.
+	var top := child_pins[1]
+	var bottom := top
+	for i in order.size():
+		if WORD[order[i]] != WORD[i]:
+			return
+		var y := child_pins[2*order[i]+1]
+		top = mini(top, y)
+		bottom = maxi(bottom, y)
+		if bottom - top > 90:
+			return
+		if i > 0 and child_pins[2*order[i]] - child_pins[2*order[i-1]] < 74:
+			return
+	word_found = true
+
+func try_chest(code: String) -> void:
+	if code == CHEST_CODE:
+		chest_open = true
 
 func reset_phrase() -> void:
 	notes = 0
@@ -80,7 +166,18 @@ func reset_phrase() -> void:
 func shelf_complete() -> bool:
 	return returned_books.size() == MISSING_BOOKS.size()
 
+func books_solved() -> bool:
+	return shelf_complete() and book_step == BOOK_ROUNDS
+
+func moving_book(adult: bool) -> int:
+	# Adult sees the first clue. Only the opposite shelf accepts the answer.
+	if book_step >= book_order.size() or adult != (book_step % 2 == 0):
+		return -1
+	return book_order[book_step]
+
 func take_book(page: String, index: int) -> void:
+	if page == "desk" and not poster_done():
+		return
 	if MISSING_BOOKS.get(index) != page or index in returned_books or index in carried_books:
 		return
 	carried_books.append(index)
@@ -95,13 +192,18 @@ func place_book(slot: int) -> String:
 		return "Энэ ном энд таарахгүй байна."
 	carried_books.erase(slot)
 	returned_books.append(slot)
+	if shelf_complete():
+		# Only the player returning the last book generates the shared sequence.
+		book_order.assign(range(8))
+		book_order.shuffle()
+		book_order.resize(BOOK_ROUNDS)
 	held_book = -1 if carried_books.is_empty() else carried_books[0]
 	return ""
 
 func apply(adult: bool, action: String, index: int = 0) -> String:
 	match action:
 		"hour", "minute":
-			if adult or night or not clock_powered:
+			if adult or night:
 				return "Цагийн зүү хөдлөхгүй байна."
 			if action == "hour":
 				hour = hour % 12 + 1
@@ -122,11 +224,9 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 		"digit":
 			if not adult or computer or index not in range(10):
 				return ""
-			if not night:
-				return "Товчлуур идэвхгүй байна."
 			digits += str(index)
-			if digits.length() == PIN.length():
-				computer = digits == PIN
+			if digits.length() == ORDER.size():
+				computer = digits == window_code()
 				digits = ""
 				if not computer:
 					return "Нууц код таарахгүй байна."
@@ -136,8 +236,6 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 		"note":
 			if adult or music or index not in range(2):
 				return ""
-			if not heard:
-				return "Бичлэг тоглоогүй байна."
 			wrong_note = wrong_note or MELODY[notes] != index
 			notes += 1
 			if notes == MELODY.size():
@@ -146,50 +244,41 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 				if not music:
 					return "Ая зөрлөө."
 		"take_cross":
-			if not adult and music:
+			if adult and chest_open:
+				adult_cross_taken = true
+			elif not adult and music:
 				cross_taken = true
+		"plant":
+			return touch_plant(adult)
+		"book":
+			var expected := moving_book(not adult)
+			if expected >= 0:
+				if index != expected:
+					return "Энэ ном таарахгүй байна."
+				book_step += 1
 		"take_ring":
-			if not adult and shelf_complete():
+			if adult and plant_stage == BLOOM:
+				adult_ring_taken = true
+			elif not adult and books_solved():
 				ring_taken = true
 		"insert_cross":
-			if not cross_taken:
+			if not (adult_cross_taken if adult else cross_taken):
 				return "X дүрс алга."
-			cross_set = true
-		"insert_ring":
-			if not ring_taken:
-				return "O дүрс алга."
-			ring_set = true
-		"book":
-			if torch:
-				return ""
-			if not adult:
-				if index not in range(8) or not shelf_complete() or not music:
-					return ""
-				raised_spine = index
-				book = index % COLORS.size()
-				return ""
-			if not music:
-				return "Ном гацчихаж."
-			if index not in range(4):
-				return ""
-			if book == -1 or BOOK_LINK[book] != index:
-				return "Ном сугарахгүй байна."
-			elif BOOK_ORDER[locks] != index:
-				return "Түгжээ тайлагдсангүй."
+			if adult:
+				adult_cross_set = true
 			else:
-				locks += 1
-				book = -1
-				raised_spine = -1
-				torch = locks == BOOK_ORDER.size()
-		"torch":
-			if adult and torch and not light:
-				if battery_count() == 0:
-					return "Гар чийдэн зайгүй байна."
-				light = true
-		"remember":
-			if not adult and light:
-				remembered = true
+				cross_set = true
+		"insert_ring":
+			if not (adult_ring_taken if adult else ring_taken):
+				return "O дүрс алга."
+			if adult:
+				adult_ring_set = true
+			else:
+				ring_set = true
 		"key":
 			if box_open():
-				key = true
+				if adult:
+					adult_key = true
+				else:
+					key = true
 	return ""

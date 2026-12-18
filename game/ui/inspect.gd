@@ -1,17 +1,30 @@
 extends Control
 
 const Progress = preload("res://core/progress.gd")
-const Paper = preload("res://puzzles/number_paper.gd")
+const Pickup = preload("res://puzzles/hidden_item.gd")
 var page := ""
 var opening: Tween
 
-func blocked_reason(id: String, s: Progress, adult: bool) -> String:
-	match id:
-		"window":
-			if adult or not s.night: return "Гадаа хэт гэрэлтэй байна."
-		"note_hint":
-			if not s.light: return "Бичиг нь бүдэг, уншигдахгүй байна."
-	return ""
+# Move the live plant so drops, leaves and the falling ring keep animating across zoom.
+func open_plant(plant: TextureButton, s: Progress, adult: bool) -> void:
+	var parent := plant.get_parent()
+	var index := plant.get_index()
+	var start := plant.position
+	var original_scale := plant.scale
+	var tint := plant.modulate
+	var z := minf(780.0 / plant.size.x, 478.0 / plant.size.y)
+	show_page("plant", s, adult)
+	plant.reparent(self, false)
+	plant.modulate = parent.modulate * parent.get_parent().modulate
+	plant.scale = Vector2.ONE * z
+	plant.position = (Vector2(640, 343) - plant.size * z * 0.5).round()
+	visibility_changed.connect(func():
+		plant.reparent(parent, false)
+		parent.move_child(plant, index)
+		plant.position = start
+		plant.scale = original_scale
+		plant.modulate = tint
+	, CONNECT_ONE_SHOT)
 
 func open_detail(id: String, source: TextureButton, s: Progress, tint := Color.WHITE) -> void:
 	# Keep all visible parts of the room object in its close-up.
@@ -58,16 +71,18 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
 	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
-	$Detail.visible = id in ["study_board", "plant", "mirror", "digital_clock"]
+	$Detail.visible = id in ["mirror", "digital_clock"]
+	$Board.visible = id == "study_board"
+	$Window.visible = id == "window"
+	if $Window.visible:
+		$Window.night = s.night
+	$ChestLock.visible = id == "chest_lock"
+	$ChestCross.visible = id == "case" and adult and s.chest_open and not s.adult_cross_taken
+	if $ChestLock.visible:
+		$ChestLock.refresh(s)
 	$Poster.visible = id == "poster"
-	$Shade.color.a = 0.34 if tray or id in ["mirror", "clock", "digital_clock", "pc"] else 0.62
-	$Card.visible = not tray and not $Detail.visible and id not in ["music", "clock", "pc", "poster"]
-	$Title.visible = $Card.visible
-	$Title.text = ""
-	$Body.text = ""
-	$Body.visible = id in ["diary", "note_hint"]
+	$Shade.color.a = 0.34 if tray or id in ["plant", "mirror", "clock", "digital_clock", "pc"] else 0.62
 	$Clock.visible = id == "clock"
-	$Stars.visible = id == "window"
 	$Computer.visible = id == "pc" and adult
 	if $Computer.visible:
 		$Computer.refresh(s)
@@ -81,31 +96,17 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	$Container.modulate = Color(0.62, 0.78, 1.14) if adult and not adult_chest else Color.WHITE
 	# Keep the backs of the numbered pieces white even under the drawer tint.
 	for item in $Container/Tray.get_children():
-		if item is Paper:
+		if item is Pickup and item.item > Pickup.CAN:
 			item.self_modulate = Color.WHITE / $Container.modulate
 	for index in Progress.MISSING_BOOKS:
+		if Progress.MISSING_BOOKS[index] == "desk":
+			continue
 		var available: bool = not adult and id == Progress.MISSING_BOOKS[index]
 		$Container/Tray.get_node("Book%d" % index).visible = available and index not in s.carried_books and index not in s.returned_books
 	$Container/Lid.visible = id == "case" and not adult
-	$Container/Tray/Battery.visible = adult and id in ["drawer", "nightstand"] and id not in s.battery_sources
-	$Container/Tray/Battery.position.x = 558 if id == "nightstand" else 673
-	$Container/Tray/Note.visible = id == "case" and not adult
 	$Container/Tray/ShapeBox.visible = id == "compartment"
 	if id == "compartment":
-		$Container/Tray/ShapeBox.refresh(s)
-	match id:
-		"note_hint":
-			$Title.text = "Зургийн ард"
-			$Body.text = "Миний нууц газар\n\nҮүдний шургуулган дахь хайрцаг."
-		"clock":
-			$Clock/Hour.rotation_degrees = s.hour_angle()
-			$Clock/Minute.rotation_degrees = s.tick * 30
-		"diary":
-			$Title.text = "Тэмдэглэлийн дэвтэр"
-			$Body.text = "Нэг мөрийн оддын нийлбэр = нэг цифр"
-		"window":
-			$Title.text = "Цонхны цаана"
-			for row in range(4):
-				for col in range(4):
-					var bit := 8 >> col
-					$Stars.get_node("Star%d%d" % [row, col]).visible = (int(Progress.PIN[row]) & bit) != 0
+		$Container/Tray/ShapeBox.refresh(s, adult)
+	if id == "clock":
+		$Clock/Hour.rotation_degrees = s.hour_angle()
+		$Clock/Minute.rotation_degrees = s.tick * 30

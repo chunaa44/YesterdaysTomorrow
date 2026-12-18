@@ -2,7 +2,10 @@ extends Control
 
 const Progress = preload("res://core/progress.gd")
 const Lobby = preload("res://ui/lobby.gd")
+const Pickup = preload("res://puzzles/hidden_item.gd")
 const Mist = preload("res://puzzles/memory_mist.gd")
+const WindowArt = preload("res://puzzles/evening_window.gd")
+const NIGHT_TINT := Color(0.53, 0.63, 0.88)
 const INTRO := [
 	"Хуучин өрөөндөө ороогүй ямар их удсан юм бэ…",
 	"Хаалга түгжигдчихэж.",
@@ -18,21 +21,38 @@ var line := 0
 var pillow_open := false
 var door_tween: Tween
 var clouds: Array[Mist] = []
+@onready var adult_plant := $Adult/Library/Plant
+@onready var child_plant := $Child/Bedroom/Plant
+var water_timer := Timer.new()
+var pickups: Array[Pickup] = []
 
 func _ready() -> void:
 	$Inspect/Poster.setup(self)
 	$Inspect/Poster.changed.connect(_refresh)
-	# The paper sprites are decorative. Let clicks reach the whole board.
-	for board in [$Child/Study/Board, $Adult/Study/Board]:
-		for note in board.find_children("*", "Control"):
-			if not note.has_meta("intent"):
-				note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Inspect/Board.setup($Child/Study/Board, $Adult/Study/Board)
+	$Inspect/Board.rearranged.connect(_refresh)
+	$Inspect/ChestLock.unlocked.connect(_open_chest)
+	var sky := $Child/Study/Night
+	# Keep the neon overlay out of the glass shader and night tint.
+	var symbols := Control.new()
+	symbols.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	symbols.self_modulate = Color.WHITE / NIGHT_TINT
+	sky.add_child(symbols)
+	symbols.draw.connect(WindowArt.marks.bind(symbols, Rect2(Vector2.ZERO, sky.size)))
 	_cover($Child/Study/Notebook, Vector2(276, 105))
 	_cover($Child/Study/Board, Vector2(378, 358))
 	_cover($Child/Bedroom/Clock, Vector2(265, 226))
 	_cover($Child/Library/Toy, Vector2(295, 135))
-	for cell in [$Inventory/Battery, $Inventory/SpareBattery]:
-		cell.set_drag_forwarding(_drag_battery, Callable(), Callable())
+	for node in find_children("*", "TextureButton", true, false):
+		if node is Pickup:
+			pickups.append(node)
+			node.pressed.connect(_collect.bind(node))
+	water_timer.one_shot = true
+	water_timer.timeout.connect(_stop_watering)
+	add_child(water_timer)
+	$Inventory/WateringCan.set_drag_forwarding(_drag_can, Callable(), Callable())
+	adult_plant.set_drag_forwarding(Callable(), _accept_can, _pour_can)
+	$Inventory/Battery.set_drag_forwarding(_drag_battery, Callable(), Callable())
 	$Adult/Bedroom/Clock.set_drag_forwarding(Callable(), _accept_battery, _insert_battery)
 	$Child/Library.book_dropped.connect(_drop_book)
 	for i in Progress.MISSING_BOOKS:
@@ -48,10 +68,43 @@ func _ready() -> void:
 	Net.state_received.connect(_remote)
 	add_child(Lobby.new())
 
+func _open_chest() -> void:
+	$Inspect.open_page("case", progress, true)
+	_refresh()
+
 func _cover(target: Control, extent: Vector2) -> void:
 	var mist := Mist.new()
 	mist.cover(target, extent)
 	clouds.append(mist)
+
+func _collect(pickup: Pickup) -> void:
+	if role != Role.ADULT or not pickup.is_visible_in_tree():
+		return
+	if pickup.item == Pickup.BATTERY:
+		progress.battery_taken = true
+	elif pickup.item == Pickup.CAN:
+		progress.can_taken = true
+	else:
+		progress.collect_paper(pickup.item)
+	_refresh()
+
+func _drag_can(_point: Vector2) -> Variant:
+	if ($Inspect.visible and $Inspect.page != "plant") or not progress.can_taken or progress.watering or progress.plant_stage > 0:
+		return null
+	var preview := TextureRect.new()
+	preview.texture = $Inventory/WateringCan.texture
+	$Inventory/WateringCan.set_drag_preview(preview)
+	return "watering_can"
+
+func _accept_can(_point: Vector2, data: Variant) -> bool:
+	return data is String and data == "watering_can" and not progress.watering and progress.plant_stage == 0
+
+func _pour_can(_point: Vector2, _data: Variant) -> void:
+	_click("pour", adult_plant.get_global_rect())
+
+func _stop_watering() -> void:
+	progress.watering = false
+	_refresh()
 
 func _drag_battery(_point: Vector2) -> Variant:
 	if $Inspect.visible or progress.battery_count() == 0 or progress.clock_powered:
@@ -106,6 +159,7 @@ func main(number: int) -> void:
 	_select_player(number)
 	role = Role.ADULT if number == 1 else Role.CHILD
 	progress = Progress.new()
+	water_timer.stop()
 	wall = 3
 	line = 0
 	pillow_open = false
@@ -161,7 +215,7 @@ func _show_room(target: Control) -> void:
 
 func _hover(button: TextureButton, on: bool) -> void:
 	var tint := Color(1.18, 1.15, 1.06) if on else Color.WHITE
-	if button == $Child/Bedroom/Plant:
+	if button == child_plant or button == adult_plant:
 		button.modulate = tint
 	else:
 		button.self_modulate = tint
@@ -186,6 +240,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif $Inspect.visible:
 		if event.keycode == KEY_DOWN:
 			_click("close")
+		elif $Inspect.page == "chest_lock":
+			if event.keycode in [KEY_BACKSPACE, KEY_DELETE]:
+				$Inspect/ChestLock.type_key(-1)
+			elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
+				$Inspect/ChestLock.type_key(event.keycode - KEY_0)
+			elif event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9:
+				$Inspect/ChestLock.type_key(event.keycode - KEY_KP_0)
 		elif $Inspect.page == "pc":
 			if progress.computer:
 				if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
@@ -229,40 +290,40 @@ func _click(action: String, target := Rect2()) -> void:
 			if $Inspect.visible and $Inspect.page == "compartment":
 				reason = _submit(action)
 		"take_cross", "key":
-			if $Inspect.visible and $Inspect.page == ("music" if action == "take_cross" else "compartment"):
+			var page := "compartment" if action == "key" else ("case" if adult else "music")
+			if $Inspect.visible and $Inspect.page == page:
 				reason = _submit(action)
 		"pillow":
 			pillow_open = not pillow_open
-		"battery":
-			if adult and $Inspect.visible:
-				progress.take_battery($Inspect.page)
 		"digital_clock":
 			if progress.clock_powered:
 				$Inspect.open_detail(action, $Adult/Bedroom/Clock, progress, room.modulate)
 			else:
 				reason = _submit(action)
+		"pour":
+			if adult:
+				reason = _submit("plant")
 		"plant":
-			$Inspect.open_detail(action, $Child/Bedroom/Plant, progress)
+			var first_tap := not adult and progress.plant_stage == 0
+			var shaking: bool = child_plant.pouring and child_plant.pour_time < Progress.WATER_SECONDS
+			if not $Inspect.visible:
+				$Inspect.open_plant(adult_plant if adult else child_plant, progress, adult)
+				if first_tap and shaking:
+					reason = _submit(action)
+			elif $Inspect.page == "plant" and (not first_tap or shaking):
+				reason = _submit(action)
 		"mirror":
 			$Inspect.open_detail(action, room.get_node("Exit/Mirror"), progress, room.modulate)
 		"study_board":
-			var source := room.get_node("Study/Board")
-			$Inspect.open_detail(action, source, progress)
-			if adult:
-				var board := $Inspect/Detail.get_child(-1)
-				for i in Progress.BOOK_ORDER.size():
-					var paper := board.get_node_or_null("Paper%d" % (i + 1))
-					if paper is TextureRect:
-						paper.texture = $Adult/Library.get_node("Book%d" % Progress.BOOK_ORDER[i]).texture_normal
+			$Inspect.open_page(action, progress, adult)
 		"pc":
 			$Inspect.open_page(action, progress, adult)
 			$Inspect/Computer.open_from($Adult/Study/Laptop/Screen)
-		"window", "diary", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "case", "compartment", "note_hint":
-			reason = $Inspect.blocked_reason(action, progress, adult)
-			if reason.is_empty():
-				if action == "note_hint":
-					_submit("remember")
-				$Inspect.open_page(action, progress, adult)
+		"case":
+			var locked := adult and not progress.chest_open
+			$Inspect.open_page("chest_lock" if locked else "case", progress, adult)
+		"window", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "compartment":
+			$Inspect.open_page(action, progress, adult)
 		"clock", "hour", "minute":
 			if not $Inspect.visible:
 				$Inspect.open_page("clock", progress, false)
@@ -275,7 +336,7 @@ func _click(action: String, target := Rect2()) -> void:
 		"poster":
 			$Inspect.open_page("poster", progress, adult)
 		"door":
-			if progress.key:
+			if progress.has_key(adult):
 				if room.get_node("Exit/Lock").visible:
 					room.get_node("Exit/Lock").hide()
 					door_tween = create_tween()
@@ -288,23 +349,19 @@ func _click(action: String, target := Rect2()) -> void:
 				var operation := action.left(-1)
 				match operation:
 					"take":
-						if not adult and $Inspect.visible:
-							progress.take_book($Inspect.page, index)
+						if not adult:
+							progress.take_book($Inspect.page if $Inspect.visible else "desk", index)
 					"hold":
 						if index in progress.carried_books:
 							progress.held_book = index
 					"place":
 						if not adult and index in Progress.MISSING_BOOKS and index not in progress.returned_books:
 							reason = progress.place_book(index)
-							if reason.is_empty():
-								$Child/Library.placed(index, progress.shelf_complete())
 					"note":
 						$Inspect/Music.play_key(index)
 						reason = _submit(operation, index)
 					_:
 						reason = _submit(operation, index)
-						if operation == "book" and not adult and progress.raised_spine < 0:
-							$Child/Library.tap(index)
 			else:
 				reason = _submit(action)
 	_refresh()
@@ -319,15 +376,28 @@ func _refresh() -> void:
 	var adult := role == Role.ADULT
 	var s := progress
 	$HUD.visible = not $Inspect.visible
-	$Inspect/Poster.refresh(s, adult, $Inspect.page if $Inspect.visible else "", pillow_open)
+	var page: String = $Inspect.page if $Inspect.visible else ""
+	$Inspect/Poster.refresh(s, adult, page)
+	for pickup in pickups:
+		pickup.visible = adult and pickup.available(s, page, pillow_open)
 	for cloud in clouds:
 		cloud.restore(s.poster_done())
-	$Inventory/Cross.visible = s.cross_taken and not s.cross_set
-	$Inventory/Ring.visible = s.ring_taken and not s.ring_set
+	$Child/Study/Notebook.visible = s.poster_done() and 0 not in s.carried_books and 0 not in s.returned_books
+	$Inspect/Board.refresh(s, adult)
+	$Adult/Library/Books.show_clue(s.moving_book(true))
+	$Child/Library.refresh(s)
+	$Inventory/Cross.visible = (s.adult_cross_taken and not s.adult_cross_set) if adult else (s.cross_taken and not s.cross_set)
+	$Inventory/Ring.visible = (s.adult_ring_taken and not s.adult_ring_set) if adult else (s.ring_taken and not s.ring_set)
+	$Inventory/WateringCan.visible = adult and s.can_taken and s.plant_stage == 0 and not s.watering
+	# Only the player pouring ends the shared action. Offline roles share one timer.
+	if s.watering and water_timer.is_stopped() and (adult or not Net.in_room):
+		water_timer.start(Progress.WATER_SECONDS)
+	elif not s.watering:
+		water_timer.stop()
+	adult_plant.refresh(s)
+	child_plant.refresh(s)
 	$Inventory/Battery.visible = adult and s.battery_count() > 0
-	$Inventory/SpareBattery.visible = adult and s.battery_count() > 1
-	$Inventory/Torch.visible = adult and s.torch
-	$Inventory/Key.visible = s.key
+	$Inventory/Key.visible = s.has_key(adult)
 	if adult and $Inspect.visible and $Inspect.page == "poster":
 		for item in $Inventory.get_children():
 			if item is TextureButton or item is TextureRect:
@@ -342,17 +412,11 @@ func _refresh() -> void:
 	if adult:
 		$Adult/Bedroom/Pillow.position = Vector2(355, 443) if pillow_open else Vector2(193, 482)
 		$Adult/Bedroom/Clock/Display.visible = s.clock_powered
-		$Adult/Library/Torch.visible = s.torch
-		$Adult/Library/Torch.modulate = Color(1.4, 1.35, 1.2) if s.light else Color.WHITE
-		var raised: int = Progress.BOOK_LINK[s.book] if s.book >= 0 else -1
-		for i in range(4):
-			$Adult/Library.get_node("Book%d" % i).position.y = 344 if i == raised else 368
 	else:
 		$Child/Bedroom/Pillow.position = Vector2(358, 436) if pillow_open else Vector2(198, 475)
-		$Child/Library.refresh(s)
 		$Child/Bedroom/Clock/Hour.rotation_degrees = s.hour_angle()
 		$Child/Bedroom/Clock/Minute.rotation_degrees = s.tick * 30
-		$Child.modulate = Color(0.53, 0.63, 0.88) if s.night else Color.WHITE
+		$Child.modulate = NIGHT_TINT if s.night else Color.WHITE
 		$Child/Study/Day.visible = not s.night
 		$Child/Study/Night.visible = s.night
 	if $Inspect.visible:

@@ -32,7 +32,6 @@ signal changed
 var state: Progress
 var selected := 0
 var is_adult := false
-var pickups := {}
 var pocket := {}
 var zoom: Control
 var wall: Control
@@ -56,12 +55,6 @@ func setup(game: Control) -> void:
 	reference.draw.connect(_stars.bind(reference))
 	wall = _make_board(game.get_node("Adult/Library/Photo"), false)
 	zoom = _make_board(self, true)
-	var box := game.get_node("Inspect/Container")
-	_add_pickup("pillow", game.get_node("Adult/Bedroom"), Vector2(222, 486), 66)
-	_add_pickup("nightstand", box.get_node("Tray"), Vector2(406, 320), 98)
-	_add_pickup("desk_lower", box.get_node("Tray"), Vector2(597, 318), 100)
-	_add_pickup("compartment", box.get_node("Tray"), Vector2(357, 324), 90)
-	_add_pickup("case", box.get_node("AdultChest/Tray"), Vector2(601, 281), 86)
 	for n in range(2, 7):
 		var icon := Paper.new()
 		icon.name = "Paper%d" % n
@@ -118,24 +111,6 @@ func _stars(view: Control) -> void:
 					var color := Color("8c482b") if pixel == "#" else Color("ffc441")
 					view.draw_rect(Rect2(pos + Vector2(x-5, y-5)*px, Vector2.ONE*px), color)
 
-func _add_pickup(source: String, parent: Control, at: Vector2, width: int) -> void:
-	var paper := Paper.new()
-	paper.name = "Paper_" + source
-	paper.position = at
-	paper.size = Vector2(width, roundf(width * .88))
-	paper.pivot_offset = paper.size / 2
-	paper.rotation_degrees = -7 if source != "case" else 6
-	paper.visible = false
-	paper.update_face(Progress.PAPER_SOURCES[source])
-	parent.add_child(paper)
-	pickups[source] = paper
-	paper.pressed.connect(_collect.bind(source))
-
-func _collect(source: String) -> void:
-	if is_adult and pickups[source].is_visible_in_tree():
-		state.collect_paper(source)
-		changed.emit()
-
 func _select(n: int) -> void:
 	selected = 0 if selected == n else n
 	changed.emit()
@@ -177,7 +152,7 @@ func _can_drop(_point: Vector2, data: Variant) -> bool:
 func _drop(_point: Vector2, data: Dictionary, i: int) -> void:
 	_move(data.paper, i)
 
-func refresh(s: Progress, adult: bool, page: String, pillow_open: bool) -> void:
+func refresh(s: Progress, adult: bool, page: String) -> void:
 	if state != s or is_adult != adult:
 		selected = 0
 		completed = s.poster_done()
@@ -190,9 +165,6 @@ func refresh(s: Progress, adult: bool, page: String, pillow_open: bool) -> void:
 		selected = 0
 	reference.visible = not adult
 	zoom.visible = adult
-	for source in pickups:
-		var opened: bool = pillow_open if source == "pillow" else page == source
-		pickups[source].visible = adult and opened and Progress.PAPER_SOURCES[source] not in s.found_papers
 	for n in pocket:
 		pocket[n].visible = adult and n in s.found_papers and n not in s.poster_slots
 		pocket[n].update_face(n, selected == n)

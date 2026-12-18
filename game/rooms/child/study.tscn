@@ -135,7 +135,7 @@ mouse_default_cursor_shape = 2
 texture_normal = ExtResource("notebook")
 ignore_texture_size = true
 stretch_mode = 0
-metadata/intent = "diary"
+metadata/intent = "take0"
 
 [node name="Board" type="TextureButton" parent="." unique_id=558106124 groups=["interact"]]
 layout_mode = 0
@@ -152,10 +152,10 @@ metadata/intent = "study_board"
 
 [node name="Paper1" type="Control" parent="Board" unique_id=1691513432]
 anchors_preset = 0
-offset_left = 47.0
-offset_top = 50.0
-offset_right = 131.0
-offset_bottom = 133.0
+offset_left = 81.0
+offset_top = 41.0
+offset_right = 165.0
+offset_bottom = 124.0
 mouse_filter = 2
 
 [node name="TextureButton" type="TextureButton" parent="Board/Paper1" unique_id=1634889987]
@@ -178,9 +178,9 @@ expand_mode = 1
 [node name="Paper2" type="Control" parent="Board" unique_id=1422664162]
 anchors_preset = 0
 offset_left = 156.0
-offset_top = 50.0
+offset_top = 83.0
 offset_right = 240.0
-offset_bottom = 133.0
+offset_bottom = 166.0
 mouse_filter = 2
 
 [node name="TextureButton" type="TextureButton" parent="Board/Paper2" unique_id=157067463]
@@ -203,9 +203,9 @@ expand_mode = 1
 [node name="Paper3" type="Control" parent="Board" unique_id=2078552126]
 anchors_preset = 0
 offset_left = 47.0
-offset_top = 157.0
+offset_top = 104.0
 offset_right = 131.0
-offset_bottom = 240.0
+offset_bottom = 187.0
 mouse_filter = 2
 
 [node name="TextureButton" type="TextureButton" parent="Board/Paper3" unique_id=1700830701]
@@ -227,10 +227,10 @@ expand_mode = 1
 
 [node name="Paper4" type="Control" parent="Board" unique_id=1041416723]
 anchors_preset = 0
-offset_left = 156.0
-offset_top = 157.0
-offset_right = 240.0
-offset_bottom = 240.0
+offset_left = 108.0
+offset_top = 142.0
+offset_right = 192.0
+offset_bottom = 225.0
 mouse_filter = 2
 
 [node name="TextureButton" type="TextureButton" parent="Board/Paper4" unique_id=1154838545]

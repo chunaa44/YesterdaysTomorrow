@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bbyis2f3ngk3b"]
 
+[ext_resource type="Texture2D" path="res://assets/child/library/book_red.png" id="red"]
+[ext_resource type="Texture2D" path="res://assets/items/watering_can.png" id="watering_can"]
 [ext_resource type="Theme" uid="uid://21kuw7lb2jje" path="res://ui/theme.tres" id="1"]
 [ext_resource type="Script" uid="uid://godjob5v6p68" path="res://main.gd" id="2"]
 [ext_resource type="Script" path="res://puzzles/rocket.gd" id="rocket"]
@@ -7,7 +9,9 @@
 [ext_resource type="PackedScene" path="res://rooms/child.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/menu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://puzzles/container.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://puzzles/stars.tscn" id="7"]
+[ext_resource type="Script" path="res://puzzles/evening_window.gd" id="evening"]
+[ext_resource type="Script" path="res://puzzles/evening_board.gd" id="board"]
+[ext_resource type="Script" path="res://puzzles/chest_lock.gd" id="lock"]
 [ext_resource type="PackedScene" path="res://puzzles/computer.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://puzzles/music.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://puzzles/clock.tscn" id="10"]
@@ -19,7 +23,6 @@
 [ext_resource type="Texture2D" uid="uid://b85588puv00se" path="res://assets/child/library/book_green.png" id="green"]
 [ext_resource type="Texture2D" uid="uid://bp0kax37sy7e" path="res://assets/items/key.svg" id="Key"]
 [ext_resource type="Texture2D" uid="uid://cdw4rriepuxhe" path="res://assets/items/ring.png" id="ring"]
-[ext_resource type="Texture2D" uid="uid://dcljcia8gm8yf" path="res://assets/items/torch.svg" id="Torch"]
 [ext_resource type="Texture2D" uid="uid://iuns3ws2b3do" path="res://assets/child/library/lower_yellow.png" id="yellow"]
 
 [sub_resource type="StyleBoxFlat" id="bubble"]
@@ -104,44 +107,30 @@ offset_right = 1280.0
 offset_bottom = 720.0
 color = Color(0.04, 0.06, 0.11, 0.72)
 
-[node name="Card" type="ColorRect" parent="Inspect" unique_id=2087051379]
-layout_mode = 0
-offset_left = 168.0
-offset_top = 85.0
-offset_right = 1112.0
-offset_bottom = 613.0
-mouse_filter = 2
-color = Color(0.09, 0.1, 0.165, 1)
-
-[node name="Title" type="Label" parent="Inspect" unique_id=1694659457]
-layout_mode = 0
-offset_left = 250.0
-offset_top = 106.0
-offset_right = 1030.0
-offset_bottom = 160.0
-theme_override_colors/font_color = Color(1, 0.8, 0.5, 1)
-theme_override_font_sizes/font_size = 29
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Body" type="Label" parent="Inspect" unique_id=854277445]
-layout_mode = 0
-offset_left = 204.0
-offset_top = 174.0
-offset_right = 1076.0
-offset_bottom = 502.0
-theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
-theme_override_font_sizes/font_size = 25
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Stars" parent="Inspect" unique_id=1891309009 instance=ExtResource("7")]
+[node name="Window" type="Control" parent="Inspect"]
 visible = false
-anchors_preset = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1280.0
-offset_bottom = 720.0
+offset_left = 280
+offset_top = 45
+offset_right = 1000
+offset_bottom = 617
+mouse_filter = 2
+script = ExtResource("evening")
+
+[node name="Board" type="Control" parent="Inspect"]
+visible = false
+offset_left = 270
+offset_top = 46
+offset_right = 1010
+offset_bottom = 616
+script = ExtResource("board")
+
+[node name="ChestLock" type="Control" parent="Inspect"]
+visible = false
+offset_left = 280
+offset_top = 158
+offset_right = 1000
+offset_bottom = 508
+script = ExtResource("lock")
 
 [node name="Computer" parent="Inspect" unique_id=1893253477 instance=ExtResource("8")]
 visible = false
@@ -170,6 +159,19 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 1280.0
 offset_bottom = 720.0
+
+[node name="ChestCross" type="TextureButton" parent="Inspect" groups=["interact"]]
+visible = false
+offset_left = 590
+offset_top = 272
+offset_right = 690
+offset_bottom = 372
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("cross")
+ignore_texture_size = true
+stretch_mode = 5
+metadata/intent = "take_cross"
 
 [node name="Detail" type="Control" parent="Inspect" unique_id=2073808044]
 visible = false
@@ -232,6 +234,17 @@ ignore_texture_size = true
 stretch_mode = 5
 metadata/intent = "insert_ring"
 
+[node name="Book0" type="TextureButton" parent="Inventory" groups=["interact"]]
+visible = false
+custom_minimum_size = Vector2(36, 64)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("red")
+ignore_texture_size = true
+stretch_mode = 5
+metadata/intent = "hold0"
+
 [node name="Book2" type="TextureButton" parent="Inventory" unique_id=1047917893 groups=["interact"]]
 visible = false
 custom_minimum_size = Vector2(36, 64)
@@ -254,6 +267,16 @@ ignore_texture_size = true
 stretch_mode = 5
 metadata/intent = "hold5"
 
+[node name="WateringCan" type="TextureRect" parent="Inventory"]
+visible = false
+custom_minimum_size = Vector2(82, 54)
+layout_mode = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 13
+texture = ExtResource("watering_can")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Battery" type="TextureRect" parent="Inventory" unique_id=1959705426]
 visible = false
 custom_minimum_size = Vector2(68, 52)
@@ -261,25 +284,6 @@ layout_mode = 2
 mouse_filter = 0
 mouse_default_cursor_shape = 13
 texture = ExtResource("Battery")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="SpareBattery" type="TextureRect" parent="Inventory" unique_id=1353546415]
-visible = false
-custom_minimum_size = Vector2(68, 52)
-layout_mode = 2
-mouse_filter = 0
-mouse_default_cursor_shape = 13
-texture = ExtResource("Battery")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Torch" type="TextureRect" parent="Inventory" unique_id=1029392854]
-visible = false
-custom_minimum_size = Vector2(68, 52)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("Torch")
 expand_mode = 1
 stretch_mode = 5
 

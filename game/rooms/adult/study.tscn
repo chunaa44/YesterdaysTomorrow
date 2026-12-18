@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dnvlcnclgelsv" path="res://assets/adult/study/pinboard.png" id="board"]
 [ext_resource type="Texture2D" uid="uid://dpbgex6jgvffa" path="res://assets/adult/study/writing_desk.png" id="desk"]
 [ext_resource type="Texture2D" uid="uid://bmswo783fir1r" path="res://assets/adult/study/laptop.png" id="laptop"]
+[ext_resource type="Script" uid="uid://d1gh1iop1dudf" path="res://puzzles/hidden_item.gd" id="pickup"]
 [ext_resource type="Texture2D" uid="uid://dsvwmrxmbjnin" path="res://assets/adult/door/background.png" id="wall"]
 [ext_resource type="Texture2D" uid="uid://p57en7je6otg" path="res://assets/adult/study/wallpaper.png" id="wallpaper"]
 [ext_resource type="Texture2D" uid="uid://brsyryotwnyfn" path="res://assets/adult/study/window.png" id="window"]
@@ -57,10 +58,10 @@ metadata/intent = "study_board"
 
 [node name="paper1" type="Control" parent="Board" unique_id=772554526]
 anchors_preset = 0
-offset_left = 143.0
-offset_top = 138.0
-offset_right = 183.0
-offset_bottom = 178.0
+offset_left = 110.0
+offset_top = 115.0
+offset_right = 150.0
+offset_bottom = 155.0
 
 [node name="TextureRect" type="TextureRect" parent="Board/paper1" unique_id=2066670461]
 layout_mode = 0
@@ -101,10 +102,10 @@ texture_normal = ExtResource("4_xdgcr")
 
 [node name="paper3" type="Control" parent="Board" unique_id=489107098]
 anchors_preset = 0
-offset_left = 133.0
-offset_top = 19.0
-offset_right = 173.0
-offset_bottom = 59.0
+offset_left = 100.0
+offset_top = 40.0
+offset_right = 140.0
+offset_bottom = 80.0
 
 [node name="TextureRect" type="TextureRect" parent="Board/paper3" unique_id=1706415734]
 layout_mode = 0
@@ -123,10 +124,10 @@ texture_normal = ExtResource("4_xdgcr")
 
 [node name="paper4" type="Control" parent="Board" unique_id=1406911634]
 anchors_preset = 0
-offset_left = 2.0
-offset_top = 89.0
-offset_right = 42.0
-offset_bottom = 129.0
+offset_left = 39.0
+offset_top = 81.0
+offset_right = 79.0
+offset_bottom = 121.0
 
 [node name="TextureRect" type="TextureRect" parent="Board/paper4" unique_id=137312204]
 layout_mode = 0
@@ -178,6 +179,20 @@ texture_hover = SubResource("lower")
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "desk_lower"
+
+[node name="Paper2" type="TextureButton" parent="." unique_id=746032575]
+layout_mode = 0
+offset_left = 501.0
+offset_top = 439.0
+offset_right = 531.0
+offset_bottom = 503.0
+rotation = 0.38
+pivot_offset = Vector2(15, 32)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("pickup")
+side_view = true
 
 [node name="Laptop" type="TextureButton" parent="." unique_id=436485339 groups=["interact"]]
 layout_mode = 0

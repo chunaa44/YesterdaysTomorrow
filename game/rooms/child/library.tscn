@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bskladb4s5dtm"]
 
+[ext_resource type="Script" path="res://rooms/books.gd" id="books"]
 [ext_resource type="Texture2D" uid="uid://dppxxlmnw48vo" path="res://assets/child/library/bookcase.png" id="bookcase"]
 [ext_resource type="Texture2D" uid="uid://dkg343bydd047" path="res://assets/child/library/book_blue.png" id="book_blue"]
 [ext_resource type="Texture2D" uid="uid://b85588puv00se" path="res://assets/child/library/book_green.png" id="book_green"]
@@ -49,9 +50,20 @@ anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2
+script = ExtResource("books")
+
+[node name="Gap0" type="TextureButton" parent="Books" groups=["interact"]]
+layout_mode = 0
+offset_left = 225.0
+offset_top = 368.0
+offset_right = 269.0
+offset_bottom = 464.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+metadata/intent = "place0"
 
 [node name="Gap2" type="TextureButton" parent="Books" unique_id=60320390 groups=["interact"]]
-modulate = Color(1, 1, 1, 0.25)
 layout_mode = 0
 offset_left = 337.0
 offset_top = 368.0
@@ -59,13 +71,11 @@ offset_right = 381.0
 offset_bottom = 464.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_hover = ExtResource("book_green")
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "place2"
 
 [node name="Gap5" type="TextureButton" parent="Books" unique_id=1126994952 groups=["interact"]]
-modulate = Color(1, 1, 1, 0.25)
 layout_mode = 0
 offset_left = 281.0
 offset_top = 513.0
@@ -73,12 +83,12 @@ offset_right = 325.0
 offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_hover = ExtResource("lower_yellow")
 ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "place5"
 
 [node name="Book0" type="TextureButton" parent="Books" unique_id=1180622933 groups=["interact"]]
+visible = false
 layout_mode = 0
 offset_left = 225.0
 offset_top = 368.0
@@ -239,10 +249,10 @@ metadata/intent = "music"
 [node name="Ring" type="TextureButton" parent="." unique_id=1896638790 groups=["interact"]]
 visible = false
 layout_mode = 0
-offset_left = 294.0
-offset_top = 54.0
-offset_right = 368.0
-offset_bottom = 129.0
+offset_left = 406.0
+offset_top = 574.0
+offset_right = 444.0
+offset_bottom = 612.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("ring")
