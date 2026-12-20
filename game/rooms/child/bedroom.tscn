@@ -77,9 +77,9 @@ metadata/intent = "drawer"
 
 [node name="Plant" parent="." instance=ExtResource("plant")]
 layout_mode = 0
-offset_left = 903.0
-offset_top = 289.0
-offset_right = 1047.0
+offset_left = 931.0
+offset_top = 368.0
+offset_right = 1019.0
 offset_bottom = 472.0
 
 [node name="Clock" parent="." unique_id=853551415 instance=ExtResource("clock")]
