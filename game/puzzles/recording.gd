@@ -4,6 +4,7 @@ const Progress = preload("res://core/progress.gd")
 const MINT := Color("#93efda")
 const GOLD := Color("#ffe19a")
 const DARK := Color("#101b32")
+@export var child_tape := false
 var beat := -1:
 	set(value):
 		beat = value
@@ -13,7 +14,15 @@ func _ready() -> void:
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 
+func audible(i: int) -> bool:
+	return (i in Progress.ADULT_BEATS) != child_tape
+
 func _draw() -> void:
+	if not child_tape:
+		_draw_cassette()
+	_draw_track()
+
+func _draw_cassette() -> void:
 	# The reels turn in step with the recording.
 	draw_set_transform(Vector2(100, -214), 0, Vector2(5, 5))
 	draw_rect(Rect2(1, 1, 58, 35), DARK)
@@ -33,6 +42,8 @@ func _draw() -> void:
 		else:
 			draw_rect(Rect2(x-1, 13, 2, 7), DARK)
 	draw_set_transform(Vector2.ZERO)
+
+func _draw_track() -> void:
 	var ink := GOLD if is_hovered() else Color("#f1aa57")
 	draw_rect(Rect2(0, 0, size.x, size.y), Color("#213c62"))
 	draw_rect(Rect2(0, size.y - 6, size.x, 6), DARK)
@@ -41,6 +52,12 @@ func _draw() -> void:
 	var spacing := 335.0 / Progress.MELODY.size()
 	for i in Progress.MELODY.size():
 		var color := GOLD if i == beat else MINT
+		var center := Vector2(165 + spacing*i, 63)
+		if i == beat:
+			draw_rect(Rect2(center + Vector2(-19, 43), Vector2(38, 5)), GOLD)
+		if not audible(i):
+			draw_rect(Rect2(center - Vector2(15, 3), Vector2(30, 6)), color)
+			continue
 		for j in 5:
 			var h: int = [16, 36, 62, 42, 22][j]
-			draw_rect(Rect2(143 + spacing*i + 11*j, 63 - h/2.0, 7, h), color)
+			draw_rect(Rect2(center.x - 20 + 9*j, 63 - h/2.0, 7, h), color)

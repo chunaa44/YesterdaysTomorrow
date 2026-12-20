@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://puzzles/recording.gd" id="tape"]
+
 [ext_resource type="Texture2D" path="res://assets/child/library/two_keys.png" id="panel"]
 [ext_resource type="Texture2D" path="res://assets/items/cross.png" id="cross"]
 [ext_resource type="Script" path="res://puzzles/music.gd" id="music"]
@@ -115,6 +117,17 @@ offset_right = 1280
 offset_bottom = 720
 mouse_filter = 2
 
+
+[node name="Recording" type="Button" parent="."]
+offset_left = 390
+offset_top = 486
+offset_right = 890
+offset_bottom = 618
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+script = ExtResource("tape")
+child_tape = true
 
 [node name="Sound0" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("low")
