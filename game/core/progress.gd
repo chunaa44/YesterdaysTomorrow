@@ -5,7 +5,7 @@ const TARGET_TICK := 6
 # Window panes are indexed in reading order. Both boards and the laptop use these values.
 enum Shape { SQUARE, MOON, CIRCLE, TRIANGLE }
 const PANES := [Shape.SQUARE, Shape.MOON, Shape.CIRCLE, Shape.TRIANGLE]
-const CORNERS := [4, 0, 0, 3]
+const SYMBOL_VALUES := [4, 5, 1, 3]
 const ORDER := [3, 1, 0, 2]
 const WORD := "ОРОЙ"
 const CHEST_CODE := "6812"
@@ -31,6 +31,7 @@ var book_step := 0
 var hour := 1
 var tick := 3
 var night := false
+var symbol_notes: Array[int] = [-1, -1, -1, -1]
 var clock_powered := false
 var battery_taken := false
 var digits := ""
@@ -144,7 +145,7 @@ func touch_plant(adult: bool) -> String:
 static func window_code() -> String:
 	var code := ""
 	for pane in ORDER:
-		code += str(CORNERS[PANES[pane]])
+		code += str(SYMBOL_VALUES[PANES[pane]])
 	return code
 
 func board_solved() -> bool:

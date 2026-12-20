@@ -1,6 +1,14 @@
 extends Control
 
 const Progress = preload("res://core/progress.gd")
+const WindowArt = preload("res://puzzles/evening_window.gd")
+const Shape = Progress.Shape
+const EQUATIONS := [
+	[Shape.SQUARE, Shape.TRIANGLE, 7],
+	[Shape.SQUARE, Shape.CIRCLE, 5],
+	[Shape.TRIANGLE, Shape.CIRCLE, 4],
+	[Shape.SQUARE, Shape.CIRCLE, -1],
+]
 const BLOOM = preload("res://assets/items/bloom.png")
 const POT = preload("res://assets/adult/library/pot.png")
 const LEFT_LEAF = preload("res://assets/adult/library/leaf_left.png")
@@ -162,7 +170,23 @@ func _ink(view: TextureButton, older: bool, piece: int) -> void:
 		_order(view)
 	elif piece in [1, 2]:
 		_plant_hint(view, piece == 1)
+	elif piece == 3:
+		_equations(view)
 	view.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _equations(view: Control) -> void:
+	for i in EQUATIONS.size():
+		var row: Array = EQUATIONS[i]
+		var y := 67.0 + i * 39.0
+		WindowArt.symbol(view, row[0], Vector2(34, y), 12, INK, 3)
+		WindowArt.symbol(view, row[1], Vector2(110, y), 12, INK, 3)
+		var font := view.get_theme_default_font()
+		view.draw_string(font, Vector2(57, y+10), "+", HORIZONTAL_ALIGNMENT_CENTER, 30, 29, INK)
+		view.draw_string(font, Vector2(133, y+10), "=", HORIZONTAL_ALIGNMENT_CENTER, 30, 29, INK)
+		if row[2] == -1:
+			WindowArt.symbol(view, Shape.MOON, Vector2(186, y), 12, INK, 3)
+		else:
+			view.draw_string(font, Vector2(171, y+11), str(row[2]), HORIZONTAL_ALIGNMENT_CENTER, 30, 30, INK)
 
 func _order(view: Control) -> void:
 	var origin := Vector2(36, 53)

@@ -29,6 +29,7 @@ var seed_icon := TextureRect.new()
 var pickups: Array[Pickup] = []
 
 func _ready() -> void:
+	$Inspect/Window.notes_changed.connect(_refresh)
 	$Inspect/Poster.setup(self)
 	$Inspect/Poster.changed.connect(_refresh)
 	$Inspect/Board.setup($Child/Study/Board, $Adult/Study/Board)
