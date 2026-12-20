@@ -87,7 +87,7 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	$Board.visible = id == "study_board"
 	$Window.visible = id == "window"
 	if $Window.visible:
-		$Window.night = s.night
+		$Window.refresh(s)
 	$ChestLock.visible = id == "chest_lock"
 	$ChestCross.visible = id == "case" and adult and s.chest_open and not s.adult_cross_taken
 	if $ChestLock.visible:

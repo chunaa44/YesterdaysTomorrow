@@ -38,10 +38,18 @@ var wall: Control
 var reference: TextureRect
 var reveal: Tween
 var completed := false
+var marks: Control
+var chart := Control.new()
+var undo := Button.new()
+var route: Array[int] = []
+var clusters: Array[Button] = []
+const GOLD := Color("ffc441")
+const INK := Color("443047")
+const TEAL := Color("248779")
 
 func setup(game: Control) -> void:
 	var child_photo := game.get_node("Child/Library/Photo")
-	var marks := Control.new()
+	marks = Control.new()
 	marks.mouse_filter = MOUSE_FILTER_IGNORE
 	child_photo.add_child(marks)
 	marks.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -55,6 +63,7 @@ func setup(game: Control) -> void:
 	reference.draw.connect(_stars.bind(reference))
 	wall = _make_board(game.get_node("Adult/Library/Photo"), false)
 	zoom = _make_board(self, true)
+	_setup_route()
 	for n in range(2, 7):
 		var icon := Paper.new()
 		icon.name = "Paper%d" % n
@@ -65,6 +74,92 @@ func setup(game: Control) -> void:
 		icon.pressed.connect(_select.bind(n))
 		icon.set_drag_forwarding(_drag.bind(icon), Callable(), Callable())
 		pocket[n] = icon
+
+func _setup_route() -> void:
+	chart.position = Vector2(738, 126)
+	chart.size = Vector2(240, 200)
+	chart.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(chart)
+	chart.draw.connect(_draw_chart)
+	for i in CLUSTERS.size():
+		var button := Button.new()
+		button.flat = true
+		button.focus_mode = FOCUS_NONE
+		button.size = Vector2(122, 100)
+		button.position = CLUSTERS[i] * size - button.size / 2
+		button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		button.pressed.connect(_connect_star.bind(i))
+		button.mouse_entered.connect(reference.queue_redraw)
+		button.mouse_exited.connect(reference.queue_redraw)
+		# Keep the poster art visible under the invisible hit area.
+		button.self_modulate.a = 0
+		reference.add_child(button)
+		clusters.append(button)
+	undo.position = Vector2(744, 244)
+	undo.size = Vector2(172, 54)
+	undo.text = "Буцаах"
+	undo.focus_mode = FOCUS_NONE
+	undo.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	undo.pressed.connect(_undo)
+	reference.add_child(undo)
+
+func _draw_chart() -> void:
+	chart.draw_rect(Rect2(Vector2.ZERO, chart.size), INK)
+	chart.draw_rect(Rect2(Vector2.ZERO, chart.size).grow(-6), Color("fff1cb"), false, 2)
+	var points := PackedVector2Array()
+	for i in Progress.FLIGHT:
+		points.append(CLUSTERS[i] * chart.size)
+	chart.draw_polyline(points, Color("fff1cb"), 3, true)
+	for point in points:
+		chart.draw_circle(point, 7, GOLD)
+	chart.draw_arc(points[0], 13, 0, TAU, 32, GOLD, 3, true)
+
+func _connect_star(i: int) -> void:
+	if is_adult or state.constellation_done or i in route:
+		return
+	route.append(i)
+	if route == Progress.FLIGHT:
+		state.constellation_done = true
+		changed.emit()
+	else:
+		_update_route()
+
+func _undo() -> void:
+	if route.is_empty() or state.constellation_done:
+		return
+	route.pop_back()
+	_update_route()
+
+func _update_route() -> void:
+	undo.visible = not state.constellation_done and not route.is_empty()
+	for i in clusters.size():
+		clusters[i].disabled = state.constellation_done or i in route
+	reference.queue_redraw()
+	marks.queue_redraw()
+
+func _draw_route(view: Control) -> void:
+	if not state:
+		return
+	var unit := view.size.x / 720.0
+	var color := TEAL if state.constellation_done else INK
+	if route.size() == CLUSTERS.size() and not state.constellation_done:
+		color = Color("bf3934")
+	for j in range(1, route.size()):
+		var start: Vector2 = CLUSTERS[route[j-1]] * view.size
+		var end: Vector2 = CLUSTERS[route[j]] * view.size
+		view.draw_line(start, end, Color("fff1cb"), 9*unit, true)
+		view.draw_line(start, end, color, 5*unit, true)
+	if view != reference:
+		return
+	for i in CLUSTERS.size():
+		var center: Vector2 = CLUSTERS[i] * view.size
+		if i in route or clusters[i].is_hovered():
+			view.draw_arc(center, 59, 0, TAU, 48, color if i in route else GOLD, 3, true)
+		if i == Progress.FLIGHT[0]:
+			# Lead from the rocket nose to the double-ringed start on the chart.
+			view.draw_arc(center, 66, 0, TAU, 48, INK, 3, true)
+			view.draw_colored_polygon(PackedVector2Array([center+Vector2(-10,-86),
+				center+Vector2(10,-86), center+Vector2(0,-71)]), INK)
 
 func _make_board(parent: Control, interactive: bool) -> Control:
 	var board := ColorRect.new()
@@ -96,6 +191,7 @@ func _make_board(parent: Control, interactive: bool) -> Control:
 	return board
 
 func _stars(view: Control) -> void:
+	_draw_route(view)
 	# Tiny stepped stars; the amounts and the answer share one definition.
 	var step := view.size.x / 240.0
 	var px := view.size.x / 288.0
@@ -129,7 +225,7 @@ func _move(n: int, slot: int) -> void:
 		return
 	selected = 0
 	changed.emit()
-	if not state.poster_done() and 0 not in state.poster_slots:
+	if not state.papers_correct() and 0 not in state.poster_slots:
 		var shake := create_tween()
 		for x in [-6, 6, -3, 0]:
 			shake.tween_property(zoom, "position:x", x, .055)
@@ -153,6 +249,10 @@ func _drop(_point: Vector2, data: Dictionary, i: int) -> void:
 	_move(data.paper, i)
 
 func refresh(s: Progress, adult: bool, page: String) -> void:
+	if state != s:
+		route.clear()
+	if s.constellation_done:
+		route.assign(Progress.FLIGHT)
 	if state != s or is_adult != adult:
 		selected = 0
 		completed = s.poster_done()
@@ -165,6 +265,8 @@ func refresh(s: Progress, adult: bool, page: String) -> void:
 		selected = 0
 	reference.visible = not adult
 	zoom.visible = adult
+	chart.visible = adult and not s.poster_done()
+	_update_route()
 	for n in pocket:
 		pocket[n].visible = adult and n in s.found_papers and n not in s.poster_slots
 		pocket[n].update_face(n, selected == n)

@@ -5,7 +5,7 @@ const TARGET_TICK := 6
 # Window panes are indexed in reading order. Both boards and the laptop use these values.
 enum Shape { SQUARE, MOON, CIRCLE, TRIANGLE }
 const PANES := [Shape.SQUARE, Shape.MOON, Shape.CIRCLE, Shape.TRIANGLE]
-const CORNERS := [4, 0, 0, 3]
+const SYMBOL_VALUES := [4, 5, 1, 3]
 const ORDER := [3, 1, 0, 2]
 const WORD := "ОРОЙ"
 const CHEST_CODE := "6812"
@@ -19,6 +19,11 @@ const MISSING_BOOKS := {0: "desk", 2: "case", 5: "desk_lower"}
 const BOOK_ROUNDS := 6
 const STAR_COUNTS := [4, 1, 5, 2, 6, 3]
 
+# Flight order only applies to drawing the constellation. Papers use cluster positions.
+const FLIGHT := [2, 1, 0, 3, 5, 4]
+var constellation_done := false
+var poster_restored := false
+
 var found_papers: Array[int] = []
 var poster_slots: Array[int] = [0, 1, 0, 0, 0, 0]
 
@@ -31,6 +36,7 @@ var book_step := 0
 var hour := 1
 var tick := 3
 var night := false
+var symbol_notes: Array[int] = [-1, -1, -1, -1]
 var clock_powered := false
 var battery_taken := false
 var digits := ""
@@ -50,6 +56,9 @@ var wrong_note := false
 var music := false
 var cross_taken := false
 var can_taken := false
+var seed_taken := false
+var seed_planted := false
+var watered := false
 var watering := false
 var leaves := 0
 var stems := 0
@@ -68,6 +77,17 @@ var adult_door_open := false
 var child_door_open := false
 
 func poster_done() -> bool:
+	return poster_restored or (constellation_done and papers_correct())
+
+func reconcile_poster() -> void:
+	# A solved poster is permanent for this room, even across a reconnect.
+	if not poster_done():
+		return
+	poster_restored = true
+	constellation_done = true
+	poster_slots.assign(STAR_COUNTS)
+
+func papers_correct() -> bool:
 	return poster_slots == STAR_COUNTS
 
 func collect_paper(number: int) -> void:
@@ -122,11 +142,15 @@ func sprout() -> void:
 func touch_plant(adult: bool) -> String:
 	if not sprouted():
 		if adult:
+			if watered or watering:
+				return ""
 			if not can_taken:
 				return "Хөрс хуурай байна."
 			watering = true
-		elif watering:
-			sprout()
+		elif not seed_planted:
+			if not seed_taken:
+				return "Хөрсөнд юу ч алга."
+			seed_planted = true
 		return ""
 	if bloomed():
 		return ""
@@ -137,7 +161,7 @@ func touch_plant(adult: bool) -> String:
 static func window_code() -> String:
 	var code := ""
 	for pane in ORDER:
-		code += str(CORNERS[PANES[pane]])
+		code += str(SYMBOL_VALUES[PANES[pane]])
 	return code
 
 func board_solved() -> bool:

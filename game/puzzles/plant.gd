@@ -18,6 +18,26 @@ var base: Vector2
 var height: float
 var width: float
 
+static func seed_texture() -> Texture2D:
+	var image := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+	var shape := [
+		"..#####..",
+		".#hhhbb#.",
+		"#hbbbbbb#",
+		"#bbbaaaa#",
+		".#aaaaa#.",
+		"..#####..",
+		"..sssss..",
+	]
+	var colors := {"#":"482334", "h":"ffe19a", "b":"efaa48", "a":"b9612c", "s":"69362966"}
+	for origin in [Vector2i(6, 3), Vector2i(1, 11), Vector2i(12, 10)]:
+		for y in shape.size():
+			for x in shape[y].length():
+				var pixel: String = shape[y][x]
+				if pixel in colors:
+					image.set_pixel(origin.x + x, origin.y + y, Color(colors[pixel]))
+	return ImageTexture.create_from_image(image)
+
 func _ready() -> void:
 	set_process(false)
 	width = $Pot.size.x
@@ -44,6 +64,7 @@ func _has_point(point: Vector2) -> bool:
 	return point.x >= $Pot.position.x and point.x < $Pot.position.x + $Pot.size.x and point.y >= 0 and point.y < size.y
 
 func refresh(state: Progress) -> void:
+	$Pot.self_modulate = Color("a6c9e6") if state.watered and not state.sprouted() else Color.WHITE
 	if previous != state:
 		previous = state
 		counts = Vector2i(-1, -1)
@@ -87,10 +108,14 @@ func _process(delta: float) -> void:
 func _grow(next: Vector2i, bloom: bool, animate: bool) -> void:
 	if growth:
 		growth.kill()
-	if animate and (next.x > counts.x or next.y > counts.y or bloom):
+	if animate:
 		growth = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for i in stems.size():
 		var stem := stems[i]
+		if animate and i >= next.y and i < counts.y:
+			growth.tween_property(stem, "scale:y", 0.0, 0.24).set_ease(Tween.EASE_IN)
+			growth.tween_callback(stem.hide).set_delay(0.25)
+			continue
 		stem.visible = i < next.y
 		if not stem.visible:
 			continue
@@ -102,17 +127,42 @@ func _grow(next: Vector2i, bloom: bool, animate: bool) -> void:
 			growth.tween_property(stem, "scale:y", 1.0, 0.22).from(0.0)
 	for i in leaves.size():
 		var leaf := leaves[i]
+		# Reuse the same nodes so a new move can interrupt a fall safely.
+		leaf.modulate.a = 1.0
+		if animate and i >= next.x and i < counts.x:
+			_fall(leaf, i)
+			continue
 		leaf.visible = i < next.x
 		if not leaf.visible:
 			continue
+		var old_anchor := leaf.position + leaf.pivot_offset
+		var old_rotation := leaf.rotation
 		_place_leaf(leaf, i, next)
 		leaf.scale = Vector2.ONE
-		if animate and i >= counts.x:
-			growth.tween_property(leaf, "scale", Vector2.ONE, 0.22).from(Vector2.ZERO)
+		if not animate:
+			continue
+		if i >= counts.x:
+			var delay := 0.06 * (i - counts.x) + (0.12 if next.y > counts.y else 0.0)
+			leaf.scale = Vector2.ZERO
+			growth.tween_property(leaf, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_BACK)
+		else:
+			growth.tween_property(leaf, "position", leaf.position, 0.23).from(old_anchor - leaf.pivot_offset)
+			growth.tween_property(leaf, "rotation", leaf.rotation, 0.23).from(old_rotation)
 	$Bloom.visible = bloom
 	$Bloom.scale = Vector2.ONE
 	if animate and bloom:
-		growth.tween_property($Bloom, "scale", Vector2.ONE, 0.42).from(Vector2.ZERO).set_trans(Tween.TRANS_BACK)
+		$Bloom.scale = Vector2.ZERO
+		growth.tween_property($Bloom, "scale", Vector2.ONE, 0.38).set_delay(0.24).set_trans(Tween.TRANS_BACK)
+
+func _fall(leaf: TextureRect, i: int) -> void:
+	var side := -1.0 if i % 2 == 0 else 1.0
+	var duration := 0.42 + 0.04 * (i % 3)
+	var drop := maxf(height * 0.24, base.y - leaf.position.y - leaf.size.y * 0.5)
+	growth.tween_property(leaf, "position:x", leaf.position.x + side * width * 0.19, duration)
+	growth.tween_property(leaf, "position:y", leaf.position.y + drop, duration).set_ease(Tween.EASE_IN)
+	growth.tween_property(leaf, "rotation", leaf.rotation + side * 1.3, duration)
+	growth.tween_property(leaf, "modulate:a", 0.0, 0.18).set_delay(duration - 0.18)
+	growth.tween_callback(leaf.hide).set_delay(duration)
 
 func _place_leaf(leaf: TextureRect, i: int, next: Vector2i) -> void:
 	var left := i % 2 == 0
@@ -149,7 +199,7 @@ func _drop_ring(animate: bool) -> void:
 	token.position = $Bloom.position + ($Bloom.size - token.size) / 2
 	token.scale = Vector2.ZERO
 	ring_fall = create_tween()
-	ring_fall.tween_interval(0.38)
+	ring_fall.tween_interval(0.62)
 	ring_fall.tween_property(token, "scale", Vector2.ONE, 0.19)
 	ring_fall.tween_property(token, "position:x", landing.x, 0.64).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	ring_fall.parallel().tween_property(token, "position:y", landing.y, 0.64).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

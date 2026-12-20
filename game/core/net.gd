@@ -58,6 +58,9 @@ func push(progress: Object) -> void:
 	var now := snapshot(progress)
 	var changes := {}
 	for key in now:
+		# A late initial snapshot must never send an unsolved flag to the relay.
+		if key == "poster_restored" and not now[key]:
+			continue
 		if not last.has(key) or last[key] != now[key]:
 			changes[key] = now[key]
 	if changes.is_empty():
