@@ -8,6 +8,7 @@ var solved := false
 var presses: Dictionary = {}
 
 func _ready() -> void:
+	$Recording.pressed.connect(play_recording.bind($Recording))
 	for i in range(Progress.MELODY.size()):
 		var mark := ColorRect.new()
 		mark.size = Vector2(18, 12)
@@ -29,7 +30,10 @@ func play_recording(control: Button) -> void:
 
 func _play_beat(i: int) -> void:
 	player.beat = i
-	_sound(Progress.MELODY[i])
+	$Sound0.stop()
+	$Sound1.stop()
+	if player.audible(i):
+		_sound(Progress.MELODY[i])
 
 func stop_audio() -> void:
 	if playback:
@@ -42,6 +46,7 @@ func stop_audio() -> void:
 func play_key(index: int) -> void:
 	if solved or index not in range(2):
 		return
+	stop_audio()
 	var key := $Lid.get_node("Key%d" % index) as TextureButton
 	if presses.has(index):
 		presses[index].kill()
@@ -55,6 +60,7 @@ func play_key(index: int) -> void:
 
 func refresh(state: Progress) -> void:
 	$Cross.visible = state.music and not state.cross_taken
+	$Recording.visible = not state.music
 	$Beats.visible = not state.music
 	for i in range($Beats.get_child_count()):
 		$Beats.get_child(i).color = Color("#ffc64e") if i < state.notes else Color("#382433")
