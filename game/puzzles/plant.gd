@@ -18,6 +18,26 @@ var base: Vector2
 var height: float
 var width: float
 
+static func seed_texture() -> Texture2D:
+	var image := Image.create(22, 22, false, Image.FORMAT_RGBA8)
+	var shape := [
+		"..#####..",
+		".#hhhbb#.",
+		"#hbbbbbb#",
+		"#bbbaaaa#",
+		".#aaaaa#.",
+		"..#####..",
+		"..sssss..",
+	]
+	var colors := {"#":"482334", "h":"ffe19a", "b":"efaa48", "a":"b9612c", "s":"69362966"}
+	for origin in [Vector2i(6, 3), Vector2i(1, 11), Vector2i(12, 10)]:
+		for y in shape.size():
+			for x in shape[y].length():
+				var pixel: String = shape[y][x]
+				if pixel in colors:
+					image.set_pixel(origin.x + x, origin.y + y, Color(colors[pixel]))
+	return ImageTexture.create_from_image(image)
+
 func _ready() -> void:
 	set_process(false)
 	width = $Pot.size.x
@@ -44,6 +64,7 @@ func _has_point(point: Vector2) -> bool:
 	return point.x >= $Pot.position.x and point.x < $Pot.position.x + $Pot.size.x and point.y >= 0 and point.y < size.y
 
 func refresh(state: Progress) -> void:
+	$Pot.self_modulate = Color("a6c9e6") if state.watered and not state.sprouted() else Color.WHITE
 	if previous != state:
 		previous = state
 		counts = Vector2i(-1, -1)

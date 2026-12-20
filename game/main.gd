@@ -24,6 +24,8 @@ var clouds: Array[Mist] = []
 @onready var adult_plant := $Adult/Library/Plant
 @onready var child_plant := $Child/Bedroom/Plant
 var water_timer := Timer.new()
+var seed := TextureButton.new()
+var seed_icon := TextureRect.new()
 var pickups: Array[Pickup] = []
 
 func _ready() -> void:
@@ -47,6 +49,7 @@ func _ready() -> void:
 		if node is Pickup:
 			pickups.append(node)
 			node.pressed.connect(_collect.bind(node))
+	_setup_seed()
 	water_timer.one_shot = true
 	water_timer.timeout.connect(_stop_watering)
 	add_child(water_timer)
@@ -88,8 +91,54 @@ func _collect(pickup: Pickup) -> void:
 		progress.collect_paper(pickup.item)
 	_refresh()
 
+func _setup_seed() -> void:
+	seed.texture_normal = child_plant.seed_texture()
+	seed.texture_filter = TEXTURE_FILTER_NEAREST
+	seed.ignore_texture_size = true
+	seed.stretch_mode = TextureButton.STRETCH_SCALE
+	seed.size = Vector2(44, 44)
+	seed.position = Vector2(240, 510)
+	seed.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	seed.hide()
+	$Child/Bedroom.add_child(seed)
+	seed.pressed.connect(_take_seed)
+	seed_icon.texture = seed.texture_normal
+	seed_icon.texture_filter = TEXTURE_FILTER_NEAREST
+	seed_icon.custom_minimum_size = Vector2(44, 44)
+	seed_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	seed_icon.mouse_filter = Control.MOUSE_FILTER_STOP
+	seed_icon.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	seed_icon.hide()
+	$Inventory.add_child(seed_icon)
+	seed_icon.set_drag_forwarding(_drag_seed, Callable(), Callable())
+	child_plant.set_drag_forwarding(Callable(), _accept_seed, _plant_seed)
+
+func _take_seed() -> void:
+	if role == Role.CHILD and seed.is_visible_in_tree() and not $Inspect.visible:
+		progress.seed_taken = true
+		_refresh()
+
+func _drag_seed(_point: Vector2) -> Variant:
+	if not _accept_seed(_point, "seed"):
+		return null
+	var preview := TextureRect.new()
+	preview.texture = seed_icon.texture
+	preview.texture_filter = TEXTURE_FILTER_NEAREST
+	preview.size = Vector2(33, 33)
+	seed_icon.set_drag_preview(preview)
+	return "seed"
+
+func _accept_seed(_point: Vector2, data: Variant) -> bool:
+	return (data is String and data == "seed" and role == Role.CHILD and progress.seed_taken
+		and not progress.seed_planted and not progress.sprouted() and (not $Inspect.visible or $Inspect.page == "plant"))
+
+func _plant_seed(point: Vector2, data: Variant) -> void:
+	if _accept_seed(point, data):
+		_submit("plant")
+		_refresh()
+
 func _drag_can(_point: Vector2) -> Variant:
-	if ($Inspect.visible and $Inspect.page != "plant") or not progress.can_taken or progress.watering or progress.sprouted():
+	if ($Inspect.visible and $Inspect.page != "plant") or not progress.can_taken or progress.watered or progress.watering or progress.sprouted():
 		return null
 	var preview := TextureRect.new()
 	preview.texture = $Inventory/WateringCan.texture
@@ -97,13 +146,14 @@ func _drag_can(_point: Vector2) -> Variant:
 	return "watering_can"
 
 func _accept_can(_point: Vector2, data: Variant) -> bool:
-	return data is String and data == "watering_can" and not progress.watering and not progress.sprouted()
+	return data is String and data == "watering_can" and not progress.watered and not progress.watering and not progress.sprouted()
 
 func _pour_can(_point: Vector2, _data: Variant) -> void:
 	_click("pour", adult_plant.get_global_rect())
 
 func _stop_watering() -> void:
 	progress.watering = false
+	progress.watered = true
 	_refresh()
 
 func _drag_battery(_point: Vector2) -> Variant:
@@ -307,13 +357,9 @@ func _click(action: String, target := Rect2()) -> void:
 			if adult:
 				reason = _submit("plant")
 		"plant":
-			var first_tap := not adult and not progress.sprouted()
-			var shaking: bool = child_plant.pouring and child_plant.pour_time < Progress.WATER_SECONDS
 			if not $Inspect.visible:
 				$Inspect.open_plant(adult_plant if adult else child_plant, progress, adult)
-				if first_tap and shaking:
-					reason = _submit(action)
-			elif $Inspect.page == "plant" and (not first_tap or shaking):
+			elif $Inspect.page == "plant":
 				reason = _submit(action)
 		"mirror":
 			$Inspect.open_detail(action, room.get_node("Exit/Mirror"), progress, room.modulate)
@@ -377,6 +423,9 @@ func _refresh() -> void:
 	var adult := role == Role.ADULT
 	var s := progress
 	if adult or not Net.in_room:
+		# Only the Adult resolves shared growth, even when both actions arrive together.
+		if s.watered and s.seed_planted and not s.sprouted():
+			s.sprout()
 		s.apply_child_taps()
 	$HUD.visible = not $Inspect.visible
 	var page: String = $Inspect.page if $Inspect.visible else ""
@@ -391,8 +440,10 @@ func _refresh() -> void:
 	$Child/Library.refresh(s)
 	$Inventory/Cross.visible = (s.adult_cross_taken and not s.adult_cross_set) if adult else (s.cross_taken and not s.cross_set)
 	$Inventory/Ring.visible = (s.adult_ring_taken and not s.adult_ring_set) if adult else (s.ring_taken and not s.ring_set)
-	$Inventory/WateringCan.visible = adult and s.can_taken and not s.sprouted() and not s.watering
-	# Adult handles the timeout. A successful Child tap cancels it on both sides.
+	seed.visible = not adult and pillow_open and not s.seed_taken and not s.sprouted()
+	seed_icon.visible = not adult and s.seed_taken and not s.seed_planted and not s.sprouted()
+	$Inventory/WateringCan.visible = adult and s.can_taken and not s.watered and not s.sprouted() and not s.watering
+	# Water stays in the soil after the animation finishes.
 	if s.watering and water_timer.is_stopped() and (adult or not Net.in_room):
 		water_timer.start(Progress.WATER_SECONDS)
 	elif not s.watering:

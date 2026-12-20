@@ -50,6 +50,9 @@ var wrong_note := false
 var music := false
 var cross_taken := false
 var can_taken := false
+var seed_taken := false
+var seed_planted := false
+var watered := false
 var watering := false
 var leaves := 0
 var stems := 0
@@ -122,11 +125,15 @@ func sprout() -> void:
 func touch_plant(adult: bool) -> String:
 	if not sprouted():
 		if adult:
+			if watered or watering:
+				return ""
 			if not can_taken:
 				return "Хөрс хуурай байна."
 			watering = true
-		elif watering:
-			sprout()
+		elif not seed_planted:
+			if not seed_taken:
+				return "Хөрсөнд юу ч алга."
+			seed_planted = true
 		return ""
 	if bloomed():
 		return ""
