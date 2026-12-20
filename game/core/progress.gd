@@ -19,6 +19,11 @@ const MISSING_BOOKS := {0: "desk", 2: "case", 5: "desk_lower"}
 const BOOK_ROUNDS := 6
 const STAR_COUNTS := [4, 1, 5, 2, 6, 3]
 
+# Flight order only applies to drawing the constellation. Papers use cluster positions.
+const FLIGHT := [2, 1, 0, 3, 5, 4]
+var constellation_done := false
+var poster_restored := false
+
 var found_papers: Array[int] = []
 var poster_slots: Array[int] = [0, 1, 0, 0, 0, 0]
 
@@ -72,6 +77,17 @@ var adult_door_open := false
 var child_door_open := false
 
 func poster_done() -> bool:
+	return poster_restored or (constellation_done and papers_correct())
+
+func reconcile_poster() -> void:
+	# A solved poster is permanent for this room, even across a reconnect.
+	if not poster_done():
+		return
+	poster_restored = true
+	constellation_done = true
+	poster_slots.assign(STAR_COUNTS)
+
+func papers_correct() -> bool:
 	return poster_slots == STAR_COUNTS
 
 func collect_paper(number: int) -> void:
