@@ -1,5 +1,6 @@
 extends Control
 
+const Digits = preload("res://puzzles/digits.gd")
 const Progress = preload("res://core/progress.gd")
 const WALLPAPER = preload("res://assets/adult/study/wallpaper.png")
 const MINT := Color("#93efda")
@@ -40,4 +41,4 @@ func _draw() -> void:
 		var ink := MINT if i == digits.length() else Color("#829abc")
 		draw_rect(Rect2(x + 9, 163, 56, 5), ink)
 		if i < digits.length():
-			draw_string(get_theme_default_font(), Vector2(x, 152), digits[i], HORIZONTAL_ALIGNMENT_CENTER, 74, 38, GOLD)
+			Digits.draw(self, Vector2(x + 37, 138), digits[i], 4, GOLD)

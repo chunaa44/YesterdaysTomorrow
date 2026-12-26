@@ -120,6 +120,9 @@ func _open_chest() -> void:
 func _cover(target: Control) -> void:
 	var mist := Mist.new()
 	mist.cover(target)
+	mist.attempted.connect(func():
+		$Feedback.display("Санахгүй байна…", target.get_global_rect())
+	)
 	memory_blurs[target.name] = mist
 
 func _restore_memories(s: Progress, adult: bool) -> void:

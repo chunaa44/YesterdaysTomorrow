@@ -1,5 +1,6 @@
 extends Control
 
+const Digits = preload("res://puzzles/digits.gd")
 const Progress = preload("res://core/progress.gd")
 const FRONT = preload("res://assets/adult/library/chest.png")
 const TOP = preload("res://assets/adult/library/chest_lid.png")
@@ -64,7 +65,7 @@ func _draw() -> void:
 		var x := 240 + 80*i
 		draw_rect(Rect2(x-35, 123, 70, 104), DARK)
 		draw_rect(Rect2(x-30, 128, 60, 94), Color("#fff1c4") if i == caret else Color("#e8cf94"))
-		draw_string(get_theme_default_font(), Vector2(x-32,195), str(wheels[i]), HORIZONTAL_ALIGNMENT_CENTER, 64, 55, DARK)
+		Digits.draw(self, Vector2(x, 175), str(wheels[i]), 6, DARK)
 		for direction in [-1, 1]:
 			var c := Vector2(x, 103 if direction == 1 else 251)
 			draw_colored_polygon(PackedVector2Array([c+Vector2(-15,8*direction),c+Vector2(0,-9*direction),c+Vector2(15,8*direction)]), Color("#ffdf94"))

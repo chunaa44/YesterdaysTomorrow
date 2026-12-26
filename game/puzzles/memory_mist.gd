@@ -1,5 +1,7 @@
 extends TextureRect
 
+signal attempted
+
 const BLUR := preload("res://puzzles/memory_mist.gdshader")
 const PADDING := 22
 var object: Control
@@ -9,7 +11,7 @@ var cleared := false
 func cover(target: Control) -> void:
 	object = target
 	name = target.name + "Blur"
-	mouse_filter = MOUSE_FILTER_IGNORE
+	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR
 	position = target.position - Vector2.ONE * PADDING
 	size = target.size + Vector2.ONE * PADDING * 2
@@ -34,6 +36,14 @@ func cover(target: Control) -> void:
 	target.get_parent().move_child(self, target.get_index() + 1)
 	target.hide()
 	visibility_changed.connect(_try_reveal)
+
+func _has_point(point: Vector2) -> bool:
+	return not cleared and Rect2(Vector2.ONE * PADDING, object.size).has_point(point)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		attempted.emit()
+		accept_event()
 
 func restore(solved: bool) -> void:
 	if cleared == solved:
