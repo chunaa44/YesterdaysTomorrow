@@ -17,6 +17,7 @@ var socket := WebSocketPeer.new()
 var was_open := false
 var connecting := false
 var in_room := false
+var direct_turns := false
 var partner_here := false
 var last := {}          # state as the server knows it
 var joined_state := {}  # state received when joining
@@ -53,7 +54,7 @@ func create_room() -> void:
 
 
 func join_room(code: String, role: String) -> void:
-	send({"type": "join", "code": code, "role": role})
+	send({"type": "join", "protocol": 2, "code": code, "role": role})
 
 
 ## Call after the game state may have changed. Sends only what changed.
@@ -122,7 +123,7 @@ func apply(progress: Object, changes: Dictionary) -> void:
 		last[key] = value
 	if changes.has("book_turn"):
 		var restoring := changes.has("book_order") and changes.has("returned_books")
-		if progress.receive_book_turn(changes.book_turn, restoring):
+		if progress.receive_book_turn(changes.book_turn, restoring, direct_turns):
 			last["book_turn"] = progress.book_turn.duplicate()
 		elif restoring or progress.is_book_retry(changes.book_turn):
 			# Only a repeated offer/receipt for this book needs another reply.
@@ -178,6 +179,7 @@ func handle_message(text: String) -> void:
 		"created":
 			room_created.emit(msg["code"])
 		"joined":
+			direct_turns = msg.get("direct", false)
 			in_room = true
 			joined_state = msg["state"]
 			last = joined_state.duplicate()

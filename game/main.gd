@@ -574,6 +574,9 @@ func _refresh() -> void:
 		if s.watered and s.seed_planted and not s.sprouted():
 			s.sprout()
 		s.apply_child_taps()
+	# Send after resolving shared state, before refreshing room art and audio.
+	var retry_books := s.sync_books(adult, online and not Net.direct_turns)
+	Net.push(progress)
 	$HUD.visible = not $Inspect.visible
 	var page: String = $Inspect.page if $Inspect.visible else ""
 	$Inspect/Poster.refresh(s, adult, page)
@@ -581,7 +584,7 @@ func _refresh() -> void:
 		pickup.visible = adult and pickup.available(s, page, pillow_open)
 	_restore_memories(s, adult)
 	$Inspect/Board.refresh(s, adult)
-	if s.sync_books(adult, online):
+	if retry_books:
 		if book_retry.is_stopped():
 			book_retry.start()
 	else:
@@ -629,7 +632,6 @@ func _refresh() -> void:
 	if $Inspect.visible:
 		$Inspect.show_page($Inspect.page, s, adult)
 	sfx.sync(s, adult, (adult_plant if adult else child_plant).is_visible_in_tree())
-	Net.push(progress)
 	if s.adult_door_open:
 		_open_door($Adult/Exit)
 	if s.child_door_open:

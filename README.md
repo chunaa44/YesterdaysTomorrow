@@ -14,7 +14,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.7 and press **F5**. Bot
 2. One player clicks **Өрөө үүсгэх** and shares the four-character room code.
 3. The other player selects the opposite role, enters the code in the four blank spaces and clicks **Нэгдэх** or presses **Enter**.
 
-The default connection uses the Render server. The first connection may take longer after a period of inactivity.
+The online lobby connects to the Render relay configured in [game/core/net.gd](game/core/net.gd). The first connection may take longer after a period of inactivity.
 
 ### Test both roles alone
 
@@ -64,7 +64,7 @@ The Adult collects papers **2** in the study, **3** in the lower desk drawer, **
 
 The two stages can finish in either order. When both are correct, the picture returns and the Child's wall clock and desk book become available.
 
-### Clock, window and laptop — Adult X
+### Clock, window and laptop
 
 1. The Adult finds the battery in the upper study desk drawer and powers the bedroom clock. It shows **9:30**.
 2. The Child can rearrange the corkboard notes to spell **ОРОЙ** (evening). Set the bedroom clock to **9:30** by clicking its hands. The room changes to night and the hands lock.
@@ -79,7 +79,11 @@ The two stages can finish in either order. When both are correct, the picture re
 | 3 | Top left | Square | 4 |
 | 4 | Bottom left | Circle (outline) | 1 |
 
-The Adult enters **3541** on the laptop. This unlocks the recording, reveals the Child's music toy and displays **6812** for the Adult's library chest. Open the chest and collect the wooden X.
+The Adult enters **3541** on the laptop. This unlocks the recording and reveals the Child's music toy. For the Child's drawer lock, use the window symbols in their physical positions, **4 1** above **5 3**.
+
+### Library chest — Adult X
+
+Collect four code scraps. The Adult finds two in the library after restoring the poster and solving the bookshelf. The Child finds two in the bedroom after setting the clock to night and growing the flower. Read the scraps in the order **Н · УУ · Ц · ҮГ** (poster, clock, books, flower). The Adult enters **6812** on the library chest and takes the wooden X.
 
 ### Plant — Adult O
 
@@ -101,6 +105,8 @@ The Child collects three books from the desk surface, the library case and the l
 After all three books are returned, the Adult sees a moving book and tells the Child which position to press. The players alternate giving and following clues for six rounds. The sequence is randomized. The Child then collects the wooden O.
 
 ### Broken recording — Child X
+
+The Child collects one toy key near the library picture after completing the constellation and the other inside the locked drawer. After the laptop is unlocked, install both keys on the music toy.
 
 The Adult plays the laptop recording. The Child plays the recording below the two keys on the library toy. Either player can replay independently. Each dash is a silent beat.
 
@@ -131,10 +137,10 @@ Each player places their X and O into their own exit-cabinet box. **All four pie
 | [game/main.gd](game/main.gd) | Player input, room changes and memory restoration |
 | [game/core/net.gd](game/core/net.gd) | WebSocket client and shared state updates |
 | [server/](server/) | Headless Godot room relay and Dockerfile |
-| [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md) | Team responsibilities and earlier design notes |
+| [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md) | Current gameplay, team responsibilities and test status |
 | [docs/NETWORK_PROTOCOL.md](docs/NETWORK_PROTOCOL.md) | Network protocol notes |
 
-The project notes include older puzzle designs. The walkthrough above describes the current implementation.
+See [Moving the Render relay](docs/RENDER_MIGRATION.md) for the Oregon-to-Singapore deployment, browser checks, rollback and retirement steps.
 
 ### Typography
 
@@ -144,7 +150,11 @@ The digit drawing helper uses Monocraft’s pixel grid. After changing fonts, ch
 
 ### Server and deployment
 
-Deploy [server/](server/) as a Docker Web Service on Render with `server` as the root directory. The [Dockerfile](server/Dockerfile) runs Godot headlessly. The server reads `PORT` and defaults to 9080 locally.
+Deploy [server/](server/) as a Docker Web Service on Render with `server` as the root directory. The [Dockerfile](server/Dockerfile) runs Godot headlessly. Use `./Dockerfile` and build context `.` relative to that root. Run a single instance. The server reads `PORT` and defaults to 9080 locally.
+
+When changing hosts, update `SERVER_URL` in [game/core/net.gd](game/core/net.gd) to the assigned `wss://` address, then export and publish the Web client again. Existing browser builds keep their original address.
+
+Deploy the relay before publishing the matching web build. Have both players reload the game and start a new room. The updated relay supports one update per bookshelf turn. Older relays use the original handshake. The Child sees plant taps immediately while the Adult confirms the shared growth.
 
 The relay stores room state in memory and forwards changes to the other player. A reconnecting player can recover progress while the room exists. The server removes the room when both players disconnect. Audio, blur and growth animations run locally.
 

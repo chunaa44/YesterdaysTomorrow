@@ -82,7 +82,7 @@ func _inventory(s: Progress, adult: bool) -> Vector2i:
 # This history stays local. Repeated patches and UI redraws are silent.
 func sync(s: Progress, adult: bool, plant_visible: bool) -> void:
 	var items := _inventory(s, adult)
-	var growth := Vector2i(s.leaves, s.stems)
+	var growth := s.plant_display(adult)
 	var solved := [s.constellation_done, s.poster_done(), s.night, s.notes_correct(),
 		s.drawer_open, s.computer, s.bloomed(), s.books_solved(), s.music, s.chest_open, s.box_open()]
 	var before := previous

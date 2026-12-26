@@ -8,6 +8,7 @@ const STEM_HEIGHT := [1.0, 0.34, 0.34, 0.68, 0.68, 0.2, 0.2]
 @onready var leaves: Array[TextureRect] = [$LeafLeft, $LeafRight, $TopLeft, $TopRight]
 @onready var stems: Array[TextureRect] = [$Stem]
 var previous: Progress
+var flower_visible := false
 var counts := Vector2i(-1, -1)
 var pouring := false
 var pour_time := 0.0
@@ -73,8 +74,9 @@ func refresh(state: Progress) -> void:
 		_set_pour(false)
 	if pouring != state.watering:
 		_set_pour(state.watering)
-	var next := Vector2i(state.leaves, state.stems)
-	if counts != next:
+	var next := state.plant_display(adult)
+	if counts != next or flower_visible != state.bloomed():
+		flower_visible = state.bloomed()
 		var animate := counts.x >= 0
 		_grow(next, state.bloomed(), animate)
 		counts = next

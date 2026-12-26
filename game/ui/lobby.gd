@@ -219,6 +219,8 @@ func _on_failed(reason: String) -> void:
 	match reason:
 		"no_room":
 			status.text = "Ийм код бүхий өрөө олдсонгүй."
+		"version_mismatch":
+			status.text = "Тоглоомын хувилбар зөрж байна. Хуудсаа шинэчилнэ үү."
 		"role_taken":
 			status.text = "Энэ дүрийг өөр хүн сонгочихсон байна."
 		_:
