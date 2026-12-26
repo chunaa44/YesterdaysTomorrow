@@ -76,6 +76,6 @@ If a branch falls behind, use Branch, Update from main. If Desktop shows a confl
 
 ## Multiplayer release status
 
-- The default relay address is the `SERVER_URL` constant in [net.gd](../game/core/net.gd). The browser build must be exported again after changing it.
+- The Singapore relay (`wss://yesterdaystomorrow-sg.onrender.com`) accepted two test clients and exchanged patches in both directions with direct turns enabled. The default relay address is the `SERVER_URL` constant in [net.gd](../game/core/net.gd). The browser build must be exported again after changing it.
 - Two local Godot clients tested simultaneous plant taps, reset, bloom, six bookshelf turns and reconnect with 120 ms of added delay per received patch. The direct protocol used six turn patches. The legacy handshake used eighteen.
 - These results cover the local relay. Verify the deployed build in two browsers on the players’ usual networks before retiring Oregon. Room state cannot move between services.

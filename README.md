@@ -14,7 +14,7 @@ Open [game/project.godot](game/project.godot) in Godot 4.7 and press **F5**. Bot
 2. One player clicks **Өрөө үүсгэх** and shares the four-character room code.
 3. The other player selects the opposite role, enters the code in the four blank spaces and clicks **Нэгдэх** or presses **Enter**.
 
-The online lobby connects to the Render relay configured in [game/core/net.gd](game/core/net.gd). The first connection may take longer after a period of inactivity.
+The online lobby connects to the Singapore Render relay (`wss://yesterdaystomorrow-sg.onrender.com`) configured in [game/core/net.gd](game/core/net.gd). The first connection may take longer after a period of inactivity.
 
 ### Test both roles alone
 
