@@ -49,7 +49,6 @@ ignore_texture_size = true
 script = ExtResource("pickup")
 item = 4
 hiding_place = "pillow"
-side_view = null
 
 [node name="Pillow" type="TextureButton" parent="." unique_id=2080745038 groups=["interact"]]
 layout_mode = 0
@@ -110,7 +109,7 @@ offset_bottom = 67.0
 mouse_filter = 2
 script = ExtResource("display")
 
-[node name="WateringCan" type="TextureButton" parent="."]
+[node name="WateringCan" type="TextureButton" parent="." unique_id=726626305]
 layout_mode = 0
 offset_left = 1118.0
 offset_top = 600.0
@@ -121,4 +120,3 @@ mouse_default_cursor_shape = 2
 ignore_texture_size = true
 script = ExtResource("pickup")
 item = 1
-hiding_place = "room"

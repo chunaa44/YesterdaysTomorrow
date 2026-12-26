@@ -5,6 +5,10 @@ const Lobby = preload("res://ui/lobby.gd")
 const Pickup = preload("res://puzzles/hidden_item.gd")
 const Mist = preload("res://puzzles/memory_mist.gd")
 const WindowArt = preload("res://puzzles/evening_window.gd")
+const Rewards = preload("res://puzzles/rewards.gd")
+const SoundEffects = preload("res://core/sfx.gd")
+var sfx := SoundEffects.new()
+var rewards := Rewards.new()
 const NIGHT_TINT := Color(0.53, 0.63, 0.88)
 const INTRO := [
 	"Хуучин өрөөндөө ороогүй ямар их удсан юм бэ…",
@@ -19,6 +23,7 @@ var room: Control
 var wall := 3
 var line := 0
 var pillow_open := false
+var return_page := ""
 var door_tweens: Array[Tween] = []
 var memory_blurs := {}
 var memory_tween: Tween
@@ -28,16 +33,35 @@ const ADULT_WARM := Color(1.0, 0.985, 0.96)
 @onready var adult_plant := $Adult/Library/Plant
 @onready var child_plant := $Child/Bedroom/Plant
 var water_timer := Timer.new()
+var book_retry := Timer.new()
+var online := false
 var seed := TextureButton.new()
 var seed_icon := TextureRect.new()
 var pickups: Array[Pickup] = []
 
 func _ready() -> void:
-	$Inspect/Window.notes_changed.connect(_refresh)
+	sfx.name = "SFX"
+	add_child(sfx)
+	Net.joined.connect(sfx.reset.unbind(1))
+	$Inspect/Poster.cue.connect(sfx.play)
+	$Inspect/ChestLock.cue.connect(sfx.play)
+	$Inspect/Music/Recording.pressed.connect(sfx.stop.bind(&"error"))
+	$Inspect/Board.rearranged.connect(sfx.play.bind(&"click"))
+	$Inspect/Worksheet.changed.connect(_sheet_sound)
+	$Inspect/Worksheet.changed.connect(_refresh)
+	$Inspect/Worksheet.collected.connect(_click.bind("close"))
+	$Inspect/Worksheet.unlocked.connect(_open_child_drawer)
+	add_child(rewards)
+	rewards.setup(self)
+	rewards.changed.connect(_refresh)
+	rewards.read_scraps.connect(_click.bind("scraps"))
 	$Inspect/Poster.setup(self)
 	$Inspect/Poster.changed.connect(_refresh)
 	$Inspect/Board.setup($Child/Study/Board, $Adult/Study/Board)
 	$Inspect/Board.rearranged.connect(_refresh)
+	$Inspect/Worksheet.setup($Child/Study/Board/Worksheet, $Inspect/Board.child_layout.zoom.get_node("Worksheet"), $Inventory/Worksheet, $Inspect/Container/Tray)
+	$Inspect/Worksheet.box_pressed.connect(_click.bind("drawer_lock"))
+	$Inspect/Worksheet.note_pressed.connect(_click.bind("worksheet"))
 	$Inspect/ChestLock.unlocked.connect(_open_chest)
 	var sky := $Child/Study/Night
 	# Keep the neon overlay out of the glass shader and night tint.
@@ -58,6 +82,9 @@ func _ready() -> void:
 	water_timer.one_shot = true
 	water_timer.timeout.connect(_stop_watering)
 	add_child(water_timer)
+	book_retry.wait_time = 2.5
+	book_retry.timeout.connect(_retry_book)
+	add_child(book_retry)
 	$Inventory/WateringCan.set_drag_forwarding(_drag_can, Callable(), Callable())
 	adult_plant.set_drag_forwarding(Callable(), _accept_can, _pour_can)
 	$Inventory/Battery.set_drag_forwarding(_drag_battery, Callable(), Callable())
@@ -76,7 +103,17 @@ func _ready() -> void:
 	Net.state_received.connect(_remote)
 	add_child(Lobby.new())
 
+func _sheet_sound() -> void:
+	sfx.play(&"tick" if $Inspect.page == "drawer_lock" else &"click")
+
+func _open_child_drawer() -> void:
+	sfx.play(&"drawer")
+	return_page = ""
+	$Inspect.show_page("drawer", progress, false)
+	_refresh()
+
 func _open_chest() -> void:
+	sfx.play(&"drawer")
 	$Inspect.open_page("case", progress, true)
 	_refresh()
 
@@ -223,8 +260,8 @@ func _pressed(button: BaseButton) -> void:
 
 func _select_player(number: int) -> void:
 	player_number = number
-	$Menu/One.disabled = number == 1
-	$Menu/Two.disabled = number == 2
+	$Menu/One.disabled = online or number == 1
+	$Menu/Two.disabled = online or number == 2
 	$Menu/Status.text = "Тоглогч %d сонгогдлоо" % number
 
 func _remote(changes: Dictionary) -> void:
@@ -236,6 +273,9 @@ func _remote(changes: Dictionary) -> void:
 func main(number: int) -> void:
 	if number not in [1, 2]:
 		return
+	online = Net.in_room
+	sfx.reset()
+	book_retry.stop()
 	_select_player(number)
 	role = Role.ADULT if number == 1 else Role.CHILD
 	progress = Progress.new()
@@ -248,6 +288,7 @@ func main(number: int) -> void:
 	wall = 3
 	line = 0
 	pillow_open = false
+	return_page = ""
 	for tween in door_tweens:
 		tween.kill()
 	door_tweens.clear()
@@ -257,6 +298,7 @@ func main(number: int) -> void:
 	$Inspect/Music.stop_audio()
 	$Menu.hide()
 	$Menu/Resume.show()
+	$Menu/Play.visible = not online
 	$Menu/Play.text = "Шинээр эхлэх"
 	$Feedback.dismiss()
 	$HUD.hide()
@@ -271,6 +313,7 @@ func _resume() -> void:
 	$Menu.hide()
 	if role == player_number - 1:
 		return
+	sfx.reset()
 	role = player_number - 1
 	$Inspect.hide()
 	$Inspect/Music.stop_audio()
@@ -301,6 +344,8 @@ func _show_room(target: Control) -> void:
 
 func _hover(button: TextureButton, on: bool) -> void:
 	var tint := Color(1.18, 1.15, 1.06) if on else Color.WHITE
+	if button.get_parent() == $Inspect/Music/Lid:
+		return
 	if button == child_plant or button == adult_plant:
 		button.modulate = tint
 	else:
@@ -350,6 +395,8 @@ func _click(action: String, target := Rect2()) -> void:
 	if $Ending.visible:
 		return
 	if $Menu.visible:
+		if online and action != "resume":
+			return
 		match action:
 			"one": _select_player(1)
 			"two": _select_player(2)
@@ -361,6 +408,7 @@ func _click(action: String, target := Rect2()) -> void:
 		return
 	var adult := role == Role.ADULT
 	var reason := ""
+	var was_tray: bool = $Inspect.visible and $Inspect/Container.visible
 	match action:
 		"left", "right":
 			wall = wrapi(wall + (1 if action == "right" else -1), 0, room.get_child_count())
@@ -369,7 +417,11 @@ func _click(action: String, target := Rect2()) -> void:
 			$Inspect/Music.stop_audio()
 			if not adult and $Inspect.page == "music":
 				progress.reset_phrase()
-			$Inspect.hide()
+			if $Inspect.visible and $Inspect.page in ["worksheet", "scraps", "drawer_lock"] and not return_page.is_empty():
+				$Inspect.show_page(return_page, progress, adult)
+			else:
+				$Inspect.hide()
+			return_page = ""
 		"listen":
 			if adult and progress.computer and $Inspect.visible and $Inspect.page == "pc":
 				_submit("listen")
@@ -383,6 +435,7 @@ func _click(action: String, target := Rect2()) -> void:
 				reason = _submit(action)
 		"pillow":
 			pillow_open = not pillow_open
+			sfx.play(&"click")
 		"digital_clock":
 			if progress.clock_powered:
 				$Inspect.open_detail(action, $Adult/Bedroom/Clock, progress, room.modulate)
@@ -406,7 +459,25 @@ func _click(action: String, target := Rect2()) -> void:
 		"case":
 			var locked := adult and not progress.chest_open
 			$Inspect.open_page("chest_lock" if locked else "case", progress, adult)
-		"window", "music", "nightstand", "drawer", "desk_upper", "desk_lower", "compartment":
+		"worksheet":
+			if not adult and (not $Inspect.visible or $Inspect.page == "study_board"):
+				return_page = "study_board" if not progress.notes_taken else ""
+				$Inspect.open_page(action, progress, false)
+		"scraps":
+			if Progress.owns_scrap(adult, rewards.reading) and progress.has_scrap(rewards.reading):
+				if not $Inspect.visible or $Inspect.page != "scraps":
+					return_page = "chest_lock" if $Inspect.visible and $Inspect.page == "chest_lock" else ""
+				$Inspect.open_page(action, progress, adult)
+		"drawer":
+			$Inspect.open_page("drawer", progress, adult)
+		"drawer_lock":
+			if not adult and not progress.drawer_open and $Inspect.visible and $Inspect.page == "drawer":
+				return_page = "drawer"
+				$Inspect.open_page(action, progress, false)
+		"music":
+			if not adult and progress.can_open_music():
+				$Inspect.open_page(action, progress, false)
+		"nightstand", "desk_upper", "desk_lower", "compartment":
 			$Inspect.open_page(action, progress, adult)
 		"clock", "hour", "minute":
 			if not $Inspect.visible:
@@ -415,6 +486,7 @@ func _click(action: String, target := Rect2()) -> void:
 				$Inspect.visibility_changed.connect($Child/Bedroom/Clock.show, CONNECT_ONE_SHOT)
 			elif $Inspect.page == "clock" and action != "clock" and not progress.night:
 				reason = _submit(action)
+				sfx.play(&"tick")
 				if progress.night:
 					$Inspect.hide()
 		"poster":
@@ -430,16 +502,48 @@ func _click(action: String, target := Rect2()) -> void:
 					"hold":
 						if index in progress.carried_books:
 							progress.held_book = index
+							sfx.play(&"click")
 					"place":
 						if not adult and index in Progress.MISSING_BOOKS and index not in progress.returned_books:
 							reason = progress.place_book(index)
+					"book":
+						# Ignore wrong and out-of-turn presses without refreshing or sending a patch.
+						if (online and (not Net.in_room or not Net.partner_here)) or progress.visible_book(not adult) != index:
+							return
+						sfx.play(&"click")
+						_submit(operation, index)
 					"note":
-						$Inspect/Music.play_key(index)
-						reason = _submit(operation, index)
+						if adult or not $Inspect.visible or $Inspect.page != "music":
+							return
+						if progress.music_parts[index] == 1:
+							progress.install_key(index)
+						elif progress.keys_ready():
+							if progress.notes == 0:
+								sfx.stop(&"error")
+							$Inspect/Music.play_key(index)
+							reason = _submit(operation, index)
+							if not reason.is_empty():
+								sfx.later(&"error", 0.46)
+						else:
+							reason = "Хөгжмийн товч дутуу байна."
+					"digit":
+						if adult and not progress.computer:
+							if progress.digits.is_empty():
+								sfx.stop(&"error")
+							sfx.play(&"click")
+							reason = _submit(operation, index)
+							if not reason.is_empty():
+								sfx.later(&"error", 0.09)
 					_:
 						reason = _submit(operation, index)
 			else:
 				reason = _submit(action)
+	if action == "close" and was_tray:
+		sfx.play(&"drawer", 1.14)
+	elif not was_tray and $Inspect.visible and $Inspect/Container.visible and action != "close":
+		sfx.play(&"drawer")
+	elif action in ["clear", "backspace", "drawer_lock", "worksheet", "scraps"]:
+		sfx.play(&"click")
 	_refresh()
 	if $Inspect.visible and $Inspect.page == "pc":
 		target = Rect2(600, 188, 80, 1)
@@ -453,6 +557,10 @@ func _submit(action: String, index := 0) -> String:
 				progress.child_reset_at = progress.child_plant_taps
 		return ""
 	return progress.apply(role == Role.ADULT, action, index)
+
+func _retry_book() -> void:
+	if online and Net.in_room and Net.partner_here:
+		Net.retry_books(progress)
 
 func _refresh() -> void:
 	var adult := role == Role.ADULT
@@ -470,8 +578,13 @@ func _refresh() -> void:
 		pickup.visible = adult and pickup.available(s, page, pillow_open)
 	_restore_memories(s, adult)
 	$Inspect/Board.refresh(s, adult)
-	$Adult/Library/Books.show_clue(s.moving_book(true))
-	$Child/Library.refresh(s)
+	if s.sync_books(adult, online):
+		if book_retry.is_stopped():
+			book_retry.start()
+	else:
+		book_retry.stop()
+	$Adult/Library/Books.show_clue(s.visible_book(true) if adult or not online else -1)
+	$Child/Library.refresh(s, not adult or not online)
 	$Inventory/Cross.visible = (s.adult_cross_taken and not s.adult_cross_set) if adult else (s.cross_taken and not s.cross_set)
 	$Inventory/Ring.visible = (s.adult_ring_taken and not s.adult_ring_set) if adult else (s.ring_taken and not s.ring_set)
 	seed.visible = not adult and pillow_open and not s.seed_taken and not s.sprouted()
@@ -496,6 +609,9 @@ func _refresh() -> void:
 		item.modulate = Color.WHITE if i == s.held_book else Color(0.72, 0.72, 0.72)
 		item.custom_minimum_size.y = 64 if i == s.held_book else 48
 		item.size_flags_vertical = Control.SIZE_SHRINK_END
+	$Inspect/Worksheet.update_items(s, not adult and page == "drawer")
+	$Inventory/Worksheet.visible = not adult and s.notes_taken
+	rewards.refresh(s, adult, page)
 	$Inventory.visible = $Inventory.get_children().any(func(item): return item.visible)
 	if adult:
 		$Adult/Bedroom/Pillow.position = Vector2(355, 443) if pillow_open else Vector2(193, 482)
@@ -509,6 +625,7 @@ func _refresh() -> void:
 		$Child/Study/Night.visible = s.night
 	if $Inspect.visible:
 		$Inspect.show_page($Inspect.page, s, adult)
+	sfx.sync(s, adult, (adult_plant if adult else child_plant).is_visible_in_tree())
 	Net.push(progress)
 	if s.adult_door_open:
 		_open_door($Adult/Exit)

@@ -10,6 +10,16 @@
 [ext_resource type="Script" path="res://puzzles/plant.gd" id="growth"]
 [ext_resource type="Texture2D" path="res://assets/items/bloom.png" id="bloom"]
 
+[sub_resource type="AtlasTexture" id="left_clean"]
+atlas = ExtResource("leaf_left")
+region = Rect2(0, 0, 84, 56)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="right_clean"]
+atlas = ExtResource("leaf_right")
+region = Rect2(1, 0, 84, 55)
+filter_clip = true
+
 [node name="Plant" type="TextureButton" unique_id=442216252 groups=["interact"]]
 texture_filter = 1
 offset_right = 88.0
@@ -61,7 +71,7 @@ offset_top = 40
 offset_right = 42
 offset_bottom = 53
 mouse_filter = 2
-texture = ExtResource("leaf_left")
+texture = SubResource("left_clean")
 expand_mode = 1
 
 [node name="LeafRight" type="TextureRect" parent="." unique_id=1638764713]
@@ -72,7 +82,7 @@ offset_top = 41
 offset_right = 63
 offset_bottom = 54
 mouse_filter = 2
-texture = ExtResource("leaf_right")
+texture = SubResource("right_clean")
 expand_mode = 1
 
 [node name="Pot" type="TextureRect" parent="." unique_id=1096961854]

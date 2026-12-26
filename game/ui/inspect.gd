@@ -84,10 +84,12 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
 	$ResetPlant.visible = id == "plant" and s.sprouted() and not s.bloomed() and (s.leaves != 0 or s.stems != 1)
 	$Detail.visible = id in ["mirror", "digital_clock"]
-	$Board.visible = id == "study_board"
-	$Window.visible = id == "window"
-	if $Window.visible:
-		$Window.refresh(s)
+	var side_sheet := id == "worksheet" and not s.notes_taken
+	$Board.visible = id == "study_board" or side_sheet
+	$Worksheet.visible = id in ["worksheet", "drawer_lock"]
+	if $Worksheet.visible:
+		$Worksheet.refresh(s, id == "drawer_lock", side_sheet)
+	$Worksheet.arrange($Board, side_sheet)
 	$ChestLock.visible = id == "chest_lock"
 	$ChestCross.visible = id == "case" and adult and s.chest_open and not s.adult_cross_taken
 	if $ChestLock.visible:

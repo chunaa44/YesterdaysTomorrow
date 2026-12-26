@@ -6,6 +6,7 @@ const TOP = preload("res://assets/adult/library/chest_lid.png")
 const DARK := Color("#19181f")
 const BRASS := Color("#cea861")
 signal unlocked
+signal cue(sound: StringName)
 var state: Progress
 var wheels := [0, 0, 0, 0]
 var caret := 0
@@ -31,6 +32,7 @@ func refresh(progress: Progress) -> void:
 	queue_redraw()
 
 func _turn(index: int, step: int) -> void:
+	cue.emit(&"tick")
 	wheels[index] = posmod(wheels[index] + step, 10)
 	caret = 0
 	_check()
@@ -43,6 +45,8 @@ func type_key(value: int) -> void:
 		wheels[caret] = value
 		caret = (caret + 1) % 4
 	_check()
+	if not state.chest_open:
+		cue.emit(&"error" if value >= 0 and caret == 0 else &"tick")
 
 func _check() -> void:
 	queue_redraw()

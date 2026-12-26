@@ -29,6 +29,7 @@ const STARS := [
 ]
 
 signal changed
+signal cue(sound: StringName)
 var state: Progress
 var selected := 0
 var is_adult := false
@@ -39,7 +40,6 @@ var reference: TextureRect
 var reveal: Tween
 var completed := false
 var marks: Control
-var chart := Control.new()
 var undo := Button.new()
 var route: Array[int] = []
 var clusters: Array[Button] = []
@@ -76,11 +76,6 @@ func setup(game: Control) -> void:
 		pocket[n] = icon
 
 func _setup_route() -> void:
-	chart.position = Vector2(738, 126)
-	chart.size = Vector2(240, 200)
-	chart.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(chart)
-	chart.draw.connect(_draw_chart)
 	for i in CLUSTERS.size():
 		var button := Button.new()
 		button.flat = true
@@ -103,21 +98,11 @@ func _setup_route() -> void:
 	undo.pressed.connect(_undo)
 	reference.add_child(undo)
 
-func _draw_chart() -> void:
-	chart.draw_rect(Rect2(Vector2.ZERO, chart.size), INK)
-	chart.draw_rect(Rect2(Vector2.ZERO, chart.size).grow(-6), Color("fff1cb"), false, 2)
-	var points := PackedVector2Array()
-	for i in Progress.FLIGHT:
-		points.append(CLUSTERS[i] * chart.size)
-	chart.draw_polyline(points, Color("fff1cb"), 3, true)
-	for point in points:
-		chart.draw_circle(point, 7, GOLD)
-	chart.draw_arc(points[0], 13, 0, TAU, 32, GOLD, 3, true)
-
 func _connect_star(i: int) -> void:
 	if is_adult or state.constellation_done or i in route:
 		return
 	route.append(i)
+	cue.emit(&"error" if route.size() == CLUSTERS.size() and route != Progress.FLIGHT else &"click")
 	if route == Progress.FLIGHT:
 		state.constellation_done = true
 		changed.emit()
@@ -128,6 +113,7 @@ func _undo() -> void:
 	if route.is_empty() or state.constellation_done:
 		return
 	route.pop_back()
+	cue.emit(&"click")
 	_update_route()
 
 func _update_route() -> void:
@@ -156,8 +142,7 @@ func _draw_route(view: Control) -> void:
 		if i in route or clusters[i].is_hovered():
 			view.draw_arc(center, 59, 0, TAU, 48, color if i in route else GOLD, 3, true)
 		if i == Progress.FLIGHT[0]:
-			# Lead from the rocket nose to the double-ringed start on the chart.
-			view.draw_arc(center, 66, 0, TAU, 48, INK, 3, true)
+			# Only Child sees which cluster starts the circular sequence.
 			view.draw_colored_polygon(PackedVector2Array([center+Vector2(-10,-86),
 				center+Vector2(10,-86), center+Vector2(0,-71)]), INK)
 
@@ -208,6 +193,7 @@ func _stars(view: Control) -> void:
 					view.draw_rect(Rect2(pos + Vector2(x-5, y-5)*px, Vector2.ONE*px), color)
 
 func _select(n: int) -> void:
+	cue.emit(&"click")
 	selected = 0 if selected == n else n
 	changed.emit()
 
@@ -226,9 +212,12 @@ func _move(n: int, slot: int) -> void:
 	selected = 0
 	changed.emit()
 	if not state.papers_correct() and 0 not in state.poster_slots:
+		cue.emit(&"error")
 		var shake := create_tween()
 		for x in [-6, 6, -3, 0]:
 			shake.tween_property(zoom, "position:x", x, .055)
+	else:
+		cue.emit(&"place")
 
 func _drag(_point: Vector2, paper: Paper) -> Variant:
 	if not is_visible_in_tree() or not is_adult or paper.number < 2 or state.poster_done():
@@ -265,7 +254,6 @@ func refresh(s: Progress, adult: bool, page: String) -> void:
 		selected = 0
 	reference.visible = not adult
 	zoom.visible = adult
-	chart.visible = adult and not s.poster_done()
 	_update_route()
 	for n in pocket:
 		pocket[n].visible = adult and n in s.found_papers and n not in s.poster_slots

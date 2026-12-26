@@ -7,7 +7,7 @@ const EQUATIONS := [
 	[Shape.SQUARE, Shape.TRIANGLE, 7],
 	[Shape.SQUARE, Shape.CIRCLE, 5],
 	[Shape.TRIANGLE, Shape.CIRCLE, 4],
-	[Shape.SQUARE, Shape.CIRCLE, -1],
+	[Shape.CIRCLE, Shape.SQUARE, -1],
 ]
 const BLOOM = preload("res://assets/items/bloom.png")
 const POT = preload("res://assets/adult/library/pot.png")
@@ -17,6 +17,10 @@ const STEM = preload("res://assets/adult/library/stem.png")
 const INK := Color("#37324b")
 # Red pin center within the paper texture, independent of the scene layout.
 const PIN_UV := Vector2(0.5, 0.105)
+const CHILD_PIN := Vector2(0.067, 0.115)
+# Each pair lists the rows continued from above and below, respectively.
+const FRAGMENTS := [[-1, 0], [3, -1], [0, 1], [-1, 2], [1, -1], [2, 3]]
+const ROWS := [Shape.SQUARE, Shape.CIRCLE, Shape.MOON, Shape.TRIANGLE]
 const DRAG_THRESHOLD := 3.0
 
 signal rearranged
@@ -48,9 +52,9 @@ class Layout:
 	func sync(progress: Progress, older: bool) -> void:
 		var points := progress.adult_pins if older else progress.child_pins
 		var layers := progress.paper_layers(older)
-		if points.is_empty():
+		if points.size() != pins.size():
 			points.assign(pins)
-		if layers.is_empty():
+		if layers.size() != order.size():
 			layers.assign(order)
 		for piece in layers:
 			place(piece, progress.pin_at(older, piece))
@@ -70,7 +74,10 @@ func _layout(wall: TextureButton, older: bool) -> Layout:
 	zoom.scale = size / wall.size
 	zoom.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	zoom.hide()
-	for i in Progress.WORD.length():
+	if not older:
+		wall.draw.connect(_symbols.bind(wall))
+		zoom.draw.connect(_symbols.bind(zoom))
+	for i in range(Progress.ADULT_PAPERS if older else Progress.CHILD_PAPERS):
 		var path := NodePath(("paper%d" if older else "Paper%d") % (i + 1))
 		var sheet := wall.get_node(path) as Control
 		var copy := zoom.get_node(path) as Control
@@ -80,12 +87,15 @@ func _layout(wall: TextureButton, older: bool) -> Layout:
 		result.origins.append(sheet.position)
 		result.order.append(i)
 		var art := sheet.get_node("TextureButton") as TextureButton
-		var pin := zoom.scale * (sheet.get_transform() * art.get_transform() * (art.size * PIN_UV))
+		var pin := zoom.scale * (sheet.get_transform() * art.get_transform() * (art.size * (PIN_UV if older else CHILD_PIN)))
 		result.pins.append(roundi(pin.x))
 		result.pins.append(roundi(pin.y))
 		for node in [sheet, copy]:
 			var paper := node.get_node("TextureButton") as TextureButton
-			paper.draw.connect(_ink.bind(paper, older, i))
+			if older:
+				paper.draw.connect(_ink.bind(paper, i))
+			else:
+				_prepare_fragment(paper, i)
 			paper.queue_redraw()
 	result.order.sort_custom(func(a, b): return result.sheets[a].get_index() < result.sheets[b].get_index())
 	result.zoom = zoom
@@ -120,7 +130,7 @@ func _hit(point: Vector2) -> int:
 		var art := sheet.get_node("TextureButton") as TextureButton
 		var transform_at_paper := layout.zoom.get_transform() * sheet.get_transform() * art.get_transform()
 		var uv := (transform_at_paper.affine_inverse() * point) / art.size
-		if Rect2(0, 0, 1, 1).has_point(uv) and (uv.y >= .12 or absf(uv.x - .5) <= .11):
+		if Rect2(0, 0, 1, 1).has_point(uv) and (not adult or uv.y >= .12 or absf(uv.x - .5) <= .11):
 			return piece
 	return -1
 
@@ -153,40 +163,92 @@ func _gui_input(event: InputEvent) -> void:
 				layout.copies[active].move_to_front()
 		elif active >= 0:
 			var moved: bool = event.position.distance_to(press_point) >= DRAG_THRESHOLD
-			if moved:
-				state.move_paper(adult, active, event.position - grab)
+			var pin: Vector2 = event.position - grab if moved else state.pin_at(adult, active)
+			state.move_paper(adult, active, pin)
 			_cancel()
-			if moved:
-				rearranged.emit()
+			rearranged.emit()
 		accept_event()
 
-func _ink(view: TextureButton, older: bool, piece: int) -> void:
+func _ink(view: TextureButton, piece: int) -> void:
 	var scale_to_paper := view.size / Vector2(220, 216)
 	view.draw_set_transform(Vector2.ZERO, 0, scale_to_paper)
-	if not older:
-		view.draw_string(view.get_theme_default_font(), Vector2(0, 151),
-			Progress.WORD[piece], HORIZONTAL_ALIGNMENT_CENTER, 220, 78, INK)
-	elif piece == 0:
+	if piece == 0:
 		_order(view)
 	elif piece in [1, 2]:
 		_plant_hint(view, piece == 1)
 	elif piece == 3:
-		_equations(view)
+		_star_wheel(view)
 	view.draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func _equations(view: Control) -> void:
-	for i in EQUATIONS.size():
-		var row: Array = EQUATIONS[i]
-		var y := 67.0 + i * 39.0
-		WindowArt.symbol(view, row[0], Vector2(34, y), 12, INK, 3)
-		WindowArt.symbol(view, row[1], Vector2(110, y), 12, INK, 3)
-		var font := view.get_theme_default_font()
-		view.draw_string(font, Vector2(57, y+10), "+", HORIZONTAL_ALIGNMENT_CENTER, 30, 29, INK)
-		view.draw_string(font, Vector2(133, y+10), "=", HORIZONTAL_ALIGNMENT_CENTER, 30, 29, INK)
-		if row[2] == -1:
-			WindowArt.symbol(view, Shape.MOON, Vector2(186, y), 12, INK, 3)
-		else:
-			view.draw_string(font, Vector2(171, y+11), str(row[2]), HORIZONTAL_ALIGNMENT_CENTER, 30, 30, INK)
+func _symbols(view: TextureButton) -> void:
+	view.draw_set_transform(Vector2.ZERO,0,view.size / Vector2(740,570))
+	for i in ROWS.size():
+		WindowArt.symbol(view, ROWS[i], Vector2(626,136+i*98), 19, Color("88411ecc"), 4)
+	view.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _prepare_fragment(paper: TextureButton, piece: int) -> void:
+	paper.draw.connect(_pin.bind(paper))
+	for half in 2:
+		var row: int = FRAGMENTS[piece][half]
+		if row < 0:
+			continue
+		# A lower sheet covers the blank margin of the one above.
+		var strip := Control.new()
+		strip.mouse_filter = MOUSE_FILTER_IGNORE
+		strip.clip_contents = true
+		strip.size = Vector2(paper.size.x,16)
+		strip.position.y = 0 if half == 0 else 38
+		paper.add_child(strip)
+		strip.draw.connect(_half_row.bind(strip, row, half))
+
+func _pin(view: Control) -> void:
+	# Keep the edges visible even when two identical paper colors meet.
+	view.draw_rect(Rect2(0,0,view.size.x,view.size.y),Color("c7a77b"),false,0.7)
+	view.draw_line(Vector2(0,view.size.y),view.size,Color("85592e66"),1.1)
+	var p := view.size * CHILD_PIN
+	view.draw_circle(p, 5.0, Color("872a29"))
+	view.draw_circle(p-Vector2(0.6,0.9), 4.3, Color("c03931"))
+	view.draw_circle(p-Vector2(1.5,2), 1.35, Color("ffdfac"))
+
+func _half_row(strip: Control, row: int, half: int) -> void:
+	var y := strip.size.y if half == 1 else 0.0
+	strip.draw_set_transform(Vector2(0,y), 0, Vector2(strip.size.x/228.0,0.50))
+	var terms: Array = EQUATIONS[row]
+	var font := strip.get_theme_default_font()
+	WindowArt.symbol(strip, terms[0], Vector2(47,0), 16, INK, 4)
+	strip.draw_rect(Rect2(75,-2,22,4),INK)
+	strip.draw_rect(Rect2(84,-11,4,22),INK)
+	WindowArt.symbol(strip, terms[1], Vector2(121,0), 16, INK, 4)
+	strip.draw_rect(Rect2(146,-7,22,4), INK)
+	strip.draw_rect(Rect2(146,3,22,4), INK)
+	if terms[2] == -1:
+		WindowArt.symbol(strip, Shape.MOON, Vector2(194,0), 16, INK, 4)
+	else:
+		strip.draw_string(font, Vector2(174,14), str(terms[2]), HORIZONTAL_ALIGNMENT_CENTER, 40, 38, INK)
+	strip.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _star_wheel(view: Control) -> void:
+	var center := Vector2(110, 123)
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(center + Vector2.UP.rotated(i * PI / 5) * (36 if i % 2 == 0 else 16))
+	view.draw_colored_polygon(star, Color("ffc541"))
+	star.append(star[0])
+	view.draw_polyline(star, Color("994e25"), 3, true)
+	var count := Progress.FLIGHT.size()
+	var arc := TAU / count
+	for i in count:
+		# A closed loop, with no special mark on the first number.
+		var angle := -PI / 2 + (i + 0.5) * arc
+		var pos := center + Vector2.from_angle(angle) * 71
+		var cluster: int = Progress.FLIGHT[(i + 4) % count]
+		var number := str(Progress.STAR_COUNTS[cluster])
+		view.draw_string(view.get_theme_default_font(), pos + Vector2(-19, 12), number, HORIZONTAL_ALIGNMENT_CENTER, 38, 33, INK)
+		var end := angle + arc - 0.30
+		view.draw_arc(center, 71, angle + 0.30, end, 16, INK, 3, true)
+		var tip := center + Vector2.from_angle(end) * 71
+		var dir := Vector2.from_angle(end + PI / 2)
+		view.draw_polyline(PackedVector2Array([tip - dir.rotated(0.63) * 11, tip, tip - dir.rotated(-0.63) * 11]), INK, 3, true)
 
 func _order(view: Control) -> void:
 	var origin := Vector2(36, 53)

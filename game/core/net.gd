@@ -9,12 +9,15 @@ signal state_received(changes: Dictionary)
 signal failed(reason: String)
 signal connection_lost
 
+const PERMANENT_FLAGS := ["poster_restored", "constellation_done", "ring_taken", "computer",
+	"music", "cross_taken", "notes_taken", "drawer_open"]
 const SERVER_URL := "wss://yesterdaystomorrow.onrender.com"
 
 var socket := WebSocketPeer.new()
 var was_open := false
 var connecting := false
 var in_room := false
+var partner_here := false
 var last := {}          # state as the server knows it
 var joined_state := {}  # state received when joining
 var queue: Array = []   # messages waiting for the connection to open
@@ -26,6 +29,7 @@ func connect_to_server(url := SERVER_URL) -> void:
 	was_open = false
 	connecting = true
 	in_room = false
+	partner_here = false
 	last = {}
 	socket.connect_to_url(url)
 
@@ -35,6 +39,7 @@ func leave_room() -> void:
 	was_open = false
 	connecting = false
 	in_room = false
+	partner_here = false
 	queue.clear()
 	last.clear()
 	joined_state.clear()
@@ -59,7 +64,14 @@ func push(progress: Object) -> void:
 	var changes := {}
 	for key in now:
 		# A late initial snapshot must never send an unsolved flag to the relay.
-		if key == "poster_restored" and not now[key]:
+		if key in PERMANENT_FLAGS and not now[key]:
+			continue
+		# Both clients can publish their initial state at different times.
+		# Empty shelves and round zero must not overwrite a live puzzle.
+		if key in ["music_parts", "adult_scraps", "child_scraps", "drawer_digits"] and now[key].max() == 0:
+			if not last.has(key):
+				continue
+		if key in ["book_order", "returned_books", "book_turn"] and now[key].is_empty():
 			continue
 		if not last.has(key) or last[key] != now[key]:
 			changes[key] = now[key]
@@ -69,13 +81,37 @@ func push(progress: Object) -> void:
 	send({"type": "patch", "state": changes})
 
 
+func retry_books(progress: Object) -> void:
+	# Retry only the pending message, not the button press or the full game state.
+	if progress.book_turn.is_empty():
+		send({"type": "patch", "state": {"returned_books": progress.returned_books, "book_order": progress.book_order}})
+	else:
+		send({"type": "patch", "state": {"book_turn": progress.book_turn}})
+
+
 ## Writes received values into the game state.
 func apply(progress: Object, changes: Dictionary) -> void:
 	for key in changes:
+		if key == "book_turn":
+			continue # Restore the shelf layout before validating a saved turn.
 		var current = progress.get(key)
 		if current == null:
 			continue
 		var value = changes[key]
+		# Ignore duplicate or older room data after a retry or reconnect.
+		if key in ["music_parts", "adult_scraps", "child_scraps"]:
+			if not value is Array or value.size() != current.size():
+				continue
+			for i in current.size():
+				value[i] = maxi(current[i], int(value[i]))
+		if key == "returned_books" and value.size() < current.size():
+			continue
+		if key == "book_order" and not current.is_empty():
+			# Keep the original layout and normalize JSON numbers on reconnect.
+			last[key] = current.duplicate()
+			continue
+		if key in PERMANENT_FLAGS and current and not value:
+			continue
 		if typeof(current) == TYPE_INT:
 			value = int(value)  # JSON turns every number into a float
 		if typeof(current) == TYPE_ARRAY:
@@ -84,6 +120,13 @@ func apply(progress: Object, changes: Dictionary) -> void:
 		else:
 			progress.set(key, value)
 		last[key] = value
+	if changes.has("book_turn"):
+		var restoring := changes.has("book_order") and changes.has("returned_books")
+		if progress.receive_book_turn(changes.book_turn, restoring):
+			last["book_turn"] = progress.book_turn.duplicate()
+		elif restoring or progress.is_book_retry(changes.book_turn):
+			# Only a repeated offer/receipt for this book needs another reply.
+			last.erase("book_turn")
 
 
 func snapshot(progress: Object) -> Dictionary:
@@ -138,9 +181,11 @@ func handle_message(text: String) -> void:
 			in_room = true
 			joined_state = msg["state"]
 			last = joined_state.duplicate()
-			joined.emit(msg["partner_here"])
+			partner_here = msg["partner_here"]
+			joined.emit(partner_here)
 		"partner":
-			partner_changed.emit(msg["here"])
+			partner_here = msg["here"]
+			partner_changed.emit(partner_here)
 		"patch":
 			state_received.emit(msg["state"])
 		"error":

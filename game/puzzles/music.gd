@@ -9,6 +9,14 @@ var presses: Dictionary = {}
 
 func _ready() -> void:
 	$Recording.pressed.connect(play_recording.bind($Recording))
+	# Recesses stay empty even while the pointer crosses an uninstalled key.
+	for i in 2:
+		var recess := ColorRect.new()
+		recess.position = Vector2(6 + i*275, 2)
+		recess.size = Vector2(255, 120)
+		recess.color = Color("211425")
+		recess.mouse_filter = MOUSE_FILTER_IGNORE
+		$Lid/Slots.add_child(recess)
 	for i in range(Progress.MELODY.size()):
 		var mark := ColorRect.new()
 		mark.size = Vector2(18, 12)
@@ -59,9 +67,15 @@ func play_key(index: int) -> void:
 	tween.tween_property(key, "modulate", Color.WHITE, 0.24)
 
 func refresh(state: Progress) -> void:
+	for i in 2:
+		var key := $Lid.get_node("Key%d" % i) as TextureButton
+		# Keep a transparent drop target only for a key the player carries.
+		key.visible = state.music_parts[i] > 0
+		key.disabled = state.music or not key.visible or (state.music_parts[i] == 2 and not state.keys_ready())
+		key.self_modulate = Color.WHITE if state.music_parts[i] == 2 else Color.TRANSPARENT
 	$Cross.visible = state.music and not state.cross_taken
-	$Recording.visible = not state.music
-	$Beats.visible = not state.music
+	$Recording.visible = state.keys_ready() and not state.music
+	$Beats.visible = state.keys_ready() and not state.music
 	for i in range($Beats.get_child_count()):
 		$Beats.get_child(i).color = Color("#ffc64e") if i < state.notes else Color("#382433")
 	if solved == state.music:
@@ -69,8 +83,6 @@ func refresh(state: Progress) -> void:
 	solved = state.music
 	if opening:
 		opening.kill()
-	$Lid/Key0.disabled = solved
-	$Lid/Key1.disabled = solved
 	$Lid.scale.y = 1.0
 	$Lid.visible = true
 	if solved:

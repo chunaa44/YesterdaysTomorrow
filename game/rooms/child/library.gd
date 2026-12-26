@@ -22,12 +22,12 @@ func _accepts_book(_point: Vector2, data: Variant) -> bool:
 func _drop_book(_point: Vector2, data: Variant, slot: int) -> void:
 	book_dropped.emit(data, slot)
 
-func refresh(state: Progress) -> void:
+func refresh(state: Progress, show_motion: bool = true) -> void:
 	for i in Progress.MISSING_BOOKS:
 		var filled: bool = i in state.returned_books
 		$Books.get_node("Book%d" % i).visible = filled
 		$Books.get_node("Gap%d" % i).visible = not filled
-	$Books.show_clue(state.moving_book(false))
+	$Books.show_clue(state.visible_book(false) if show_motion else -1)
 	var show_ring := state.books_solved() and not state.ring_taken
 	if not state.books_solved():
 		if reveal:

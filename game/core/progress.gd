@@ -7,7 +7,11 @@ enum Shape { SQUARE, MOON, CIRCLE, TRIANGLE }
 const PANES := [Shape.SQUARE, Shape.MOON, Shape.CIRCLE, Shape.TRIANGLE]
 const SYMBOL_VALUES := [4, 5, 1, 3]
 const ORDER := [3, 1, 0, 2]
-const WORD := "ОРОЙ"
+const ADULT_PAPERS := 4
+const CHILD_PAPERS := 6
+enum Scrap { ROCKET, BOOKS, CLOCK, FLOWER }
+# Digit positions on the Adult's lock, in Scrap order.
+const SCRAP_POSITIONS := [0, 2, 1, 3]
 const CHEST_CODE := "6812"
 const WATER_SECONDS := 3.0
 const PLANT_LIMIT := 7
@@ -31,7 +35,10 @@ var carried_books: Array[int] = []
 var returned_books: Array[int] = []
 var held_book := -1
 var book_order: Array[int] = []
-var book_step := 0
+# Relay a single tuple so a receipt can never be paired with a different book.
+# [round, shelf index (-1 for the reward), phase]
+enum BookPhase { OFFER, ACK, ACTIVE }
+var book_turn: Array[int] = []
 
 var hour := 1
 var tick := 3
@@ -46,7 +53,14 @@ var child_pins: Array[int] = []
 var adult_pins: Array[int] = []
 var child_layers: Array[int] = []
 var adult_layers: Array[int] = []
-var word_found := false
+var notes_taken := false
+var drawer_digits: Array[int] = [0, 0, 0, 0]
+var drawer_open := false
+# 0 in the room, 1 carried, 2 installed on the instrument.
+var music_parts: Array[int] = [0, 0]
+# Each player publishes only their own pickups, including simultaneous ones.
+var adult_scraps: Array[int] = [0, 0]
+var child_scraps: Array[int] = [0, 0]
 var chest_open := false
 var adult_cross_taken := false
 var adult_cross_set := false
@@ -77,14 +91,13 @@ var adult_door_open := false
 var child_door_open := false
 
 func poster_done() -> bool:
-	return poster_restored or (constellation_done and papers_correct())
+	return poster_restored or papers_correct()
 
 func reconcile_poster() -> void:
 	# A solved poster is permanent for this room, even across a reconnect.
 	if not poster_done():
 		return
 	poster_restored = true
-	constellation_done = true
 	poster_slots.assign(STAR_COUNTS)
 
 func papers_correct() -> bool:
@@ -164,8 +177,56 @@ static func window_code() -> String:
 		code += str(SYMBOL_VALUES[PANES[pane]])
 	return code
 
-func board_solved() -> bool:
-	return word_found
+func notes_correct() -> bool:
+	return symbol_notes == SYMBOL_VALUES
+
+func adjust_drawer(pane: int, delta: int) -> void:
+	if drawer_open:
+		return
+	drawer_digits[pane] = wrapi(drawer_digits[pane] + delta, 0, 10)
+	for i in PANES.size():
+		if drawer_digits[i] != SYMBOL_VALUES[PANES[i]]:
+			return
+	drawer_open = true
+
+func key_available(i: int) -> bool:
+	return music_parts[i] == 0 and (constellation_done if i == 0 else drawer_open)
+
+func install_key(i: int) -> void:
+	if computer and music_parts[i] == 1:
+		music_parts[i] = 2
+
+func can_open_music() -> bool:
+	return computer and (music_parts[0] > 0 or music_parts[1] > 0)
+
+func keys_ready() -> bool:
+	return computer and music_parts[0] == 2 and music_parts[1] == 2
+
+static func owns_scrap(adult: bool, i: int) -> bool:
+	return i in [Scrap.ROCKET, Scrap.BOOKS] if adult else i in [Scrap.CLOCK, Scrap.FLOWER]
+
+func has_scrap(i: int) -> bool:
+	if owns_scrap(true, i):
+		return adult_scraps[i] == 1
+	return owns_scrap(false, i) and child_scraps[i - Scrap.CLOCK] == 1
+
+func collect_scrap(adult: bool, i: int) -> void:
+	if not owns_scrap(adult, i) or not scrap_available(i):
+		return
+	if adult:
+		adult_scraps[i] = 1
+	else:
+		child_scraps[i - Scrap.CLOCK] = 1
+
+func scrap_available(i: int) -> bool:
+	if chest_open or has_scrap(i):
+		return false
+	match i:
+		Scrap.ROCKET: return poster_done()
+		Scrap.BOOKS: return books_solved()
+		Scrap.CLOCK: return night
+		Scrap.FLOWER: return bloomed()
+	return false
 
 func paper_layers(adult: bool) -> Array[int]:
 	return adult_layers if adult else child_layers
@@ -175,15 +236,13 @@ func pin_at(adult: bool, piece: int) -> Vector2:
 	return Vector2(pins[2 * piece], pins[2 * piece + 1])
 
 func clamp_pin(adult: bool, point: Vector2) -> Vector2:
-	# The cork inset and pin radius differ slightly on the two 740 x 570 boards.
-	var inset := Vector2(98, 87) if adult else Vector2(78, 71)
-	var limit := Vector2(740, 570) - inset
 	if adult:
-		limit.y -= 12 # Allow room for the larger paper at the bottom of the screen.
-	return point.round().clamp(inset, limit)
+		return point.round().clamp(Vector2(98,87), Vector2(642,471))
+	# The pin on the child sheets is near the left edge. Leave the symbol column clear.
+	return point.round().clamp(Vector2(78,77), Vector2(373,385))
 
 func move_paper(adult: bool, piece: int, point: Vector2) -> void:
-	if piece not in range(4):
+	if piece not in range(ADULT_PAPERS if adult else CHILD_PAPERS):
 		return
 	var pin := clamp_pin(adult, point)
 	var pins := adult_pins if adult else child_pins
@@ -192,25 +251,6 @@ func move_paper(adult: bool, piece: int, point: Vector2) -> void:
 	var layers := paper_layers(adult)
 	layers.erase(piece)
 	layers.append(piece)
-	if adult or board_solved():
-		return
-	# Read left to right anywhere on the board. Keep the laptop enabled after the first solve.
-	var order := child_layers.duplicate()
-	order.sort_custom(func(a: int, b: int): return child_pins[2*a] < child_pins[2*b])
-	# The letters must be readable as one loose row, without snapping the notes.
-	var top := child_pins[1]
-	var bottom := top
-	for i in order.size():
-		if WORD[order[i]] != WORD[i]:
-			return
-		var y := child_pins[2*order[i]+1]
-		top = mini(top, y)
-		bottom = maxi(bottom, y)
-		if bottom - top > 90:
-			return
-		if i > 0 and child_pins[2*order[i]] - child_pins[2*order[i-1]] < 74:
-			return
-	word_found = true
 
 func try_chest(code: String) -> void:
 	if code == CHEST_CODE:
@@ -223,14 +263,65 @@ func reset_phrase() -> void:
 func shelf_complete() -> bool:
 	return returned_books.size() == MISSING_BOOKS.size()
 
-func books_solved() -> bool:
-	return shelf_complete() and book_step == BOOK_ROUNDS
-
-func moving_book(adult: bool) -> int:
-	# Adult sees the first clue. Only the opposite shelf accepts the answer.
-	if book_step >= book_order.size() or adult != (book_step % 2 == 0):
+func book_step() -> int:
+	if book_turn.is_empty():
 		return -1
-	return book_order[book_step]
+	return book_turn[0] if book_turn[2] == BookPhase.ACTIVE else book_turn[0] - 1
+
+func books_solved() -> bool:
+	return shelf_complete() and book_step() == BOOK_ROUNDS
+
+func visible_book(adult: bool) -> int:
+	if book_turn.is_empty() or book_turn[2] != BookPhase.ACTIVE:
+		return -1
+	return book_turn[1] if adult == (book_turn[0] % 2 == 0) else -1
+
+func _offer_book(round_id: int) -> void:
+	var index := book_order[round_id] if round_id < BOOK_ROUNDS else -1
+	book_turn = [round_id, index, BookPhase.OFFER]
+
+func receive_book_turn(data: Variant, restoring: bool) -> bool:
+	if not data is Array or data.size() != 3 or not shelf_complete() or book_order.size() != BOOK_ROUNDS:
+		return false
+	for part in data:
+		if typeof(part) not in [TYPE_INT, TYPE_FLOAT] or int(part) != part:
+			return false
+	var round_id := int(data[0])
+	var phase := int(data[2])
+	if round_id < 0 or round_id > BOOK_ROUNDS or phase not in BookPhase.values():
+		return false
+	var expected := book_order[round_id] if round_id < BOOK_ROUNDS else -1
+	if int(data[1]) != expected:
+		return false
+	var current := -1 if book_turn.is_empty() else 3 * book_turn[0] + book_turn[2]
+	var incoming := 3 * round_id + phase
+	# Only a saved room snapshot can skip intermediate messages.
+	if incoming < current or (not restoring and incoming > current + 1):
+		return false
+	book_turn.assign(data)
+	return true
+
+func is_book_retry(data: Variant) -> bool:
+	return not book_turn.is_empty() and data is Array and data.size() == 3 \
+		and data[0] == book_turn[0] and data[1] == book_turn[1] \
+		and book_turn[2] > BookPhase.OFFER and data[2] == book_turn[2] - 1
+
+func sync_books(adult: bool, online: bool) -> bool:
+	if not shelf_complete() or book_order.size() != BOOK_ROUNDS:
+		return false
+	if book_turn.is_empty():
+		if online and not adult:
+			return true # Child waits for Adult to propose the first book.
+		_offer_book(0)
+	var proposer := adult == (book_turn[0] % 2 == 0)
+	if not online:
+		book_turn[2] = BookPhase.ACTIVE
+	elif book_turn[2] == BookPhase.OFFER and not proposer:
+		# The view stops its old motion before main sends this receipt.
+		book_turn[2] = BookPhase.ACK
+	elif book_turn[2] == BookPhase.ACK and proposer:
+		book_turn[2] = BookPhase.ACTIVE
+	return book_turn[2] != BookPhase.ACTIVE
 
 func take_book(page: String, index: int) -> void:
 	if page == "desk" and not poster_done():
@@ -246,7 +337,7 @@ func place_book(slot: int) -> String:
 	if held_book not in carried_books:
 		return "Энд ном дутуу байна."
 	if held_book != slot:
-		return "Энэ ном энд таарахгүй байна."
+		return ""
 	carried_books.erase(slot)
 	returned_books.append(slot)
 	if shelf_complete():
@@ -291,7 +382,7 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 			if adult and computer:
 				heard = true
 		"note":
-			if adult or music or index not in range(2):
+			if adult or not keys_ready() or music or index not in range(2):
 				return ""
 			wrong_note = wrong_note or MELODY[notes] != index
 			notes += 1
@@ -311,11 +402,9 @@ func apply(adult: bool, action: String, index: int = 0) -> String:
 		"plant":
 			return touch_plant(adult)
 		"book":
-			var expected := moving_book(not adult)
-			if expected >= 0:
-				if index != expected:
-					return "Энэ ном таарахгүй байна."
-				book_step += 1
+			var expected := visible_book(not adult)
+			if expected >= 0 and index == expected:
+				_offer_book(book_step() + 1)
 		"take_ring":
 			if adult and bloomed():
 				adult_ring_taken = true
