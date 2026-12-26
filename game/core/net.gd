@@ -11,7 +11,7 @@ signal connection_lost
 
 const PERMANENT_FLAGS := ["poster_restored", "constellation_done", "ring_taken", "computer",
 	"music", "cross_taken", "notes_taken", "drawer_open"]
-const SERVER_URL := "wss://yesterdaystomorrow.onrender.com"
+const SERVER_URL := "wss://yesterdaystomorrow-sg.onrender.com"
 
 var socket := WebSocketPeer.new()
 var was_open := false
