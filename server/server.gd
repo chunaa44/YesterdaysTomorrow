@@ -2,6 +2,10 @@ extends Node
 ## Relay server. Each room keeps the latest game state; clients send only
 ## the keys that changed, the server merges them and forwards them to the partner.
 
+const CHILD_FIELDS := ["child_plant_taps", "child_reset_at", "seed_planted", "book_order", "returned_books"]
+const ADULT_FIELDS := ["leaves", "stems", "applied_plant_taps", "watered", "watering"]
+const ACTIVE := 2 # Progress.BookPhase.ACTIVE
+
 var tcp := TCPServer.new()
 var clients := {}  # id -> {ws, room, role}
 var rooms := {}    # code -> {state, adult, child}
@@ -19,7 +23,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	while tcp.is_connection_available():
 		var ws := WebSocketPeer.new()
-		ws.accept_stream(tcp.take_connection())
+		var stream := tcp.take_connection()
+		stream.set_no_delay(true)
+		if ws.accept_stream(stream) != OK:
+			continue
 		clients[next_id] = {"ws": ws, "room": "", "role": ""}
 		next_id += 1
 
@@ -59,11 +66,17 @@ func handle_message(id: int, text: String) -> void:
 		if room[role] != 0 and clients.has(room[role]):
 			send(id, {"type": "error", "reason": "role_taken"})
 			return
+		# The first seat selects the turn protocol for the room's lifetime.
+		var direct: bool = msg.get("protocol") == 2
+		if room.get("direct", direct) != direct:
+			send(id, {"type": "error", "reason": "version_mismatch"})
+			return
+		room["direct"] = direct
 		room[role] = id
 		clients[id]["room"] = code
 		clients[id]["role"] = role
 		var partner := get_partner(id)
-		send(id, {"type": "joined", "state": room["state"], "partner_here": partner != 0})
+		send(id, {"type": "joined", "direct": direct, "state": room["state"], "partner_here": partner != 0})
 		if partner != 0:
 			send(partner, {"type": "partner", "here": true})
 
@@ -72,12 +85,39 @@ func handle_message(id: int, text: String) -> void:
 		if code == "":
 			return
 		var changes: Dictionary = msg.get("state", {})
-		rooms[code]["state"].merge(changes, true)
+		var room: Dictionary = rooms[code]
+		if room.direct:
+			# A late initial snapshot must not undo another player's taps.
+			var adult: bool = clients[id].role == "adult"
+			for key in (CHILD_FIELDS if adult else ADULT_FIELDS):
+				changes.erase(key)
+			if room.state.has("book_order"):
+				changes.erase("book_order")
+			if changes.has("book_turn") and not valid_turn(room.state, changes, adult):
+				changes.erase("book_turn")
+		if changes.is_empty():
+			return
+		room.state.merge(changes, true)
 		var partner := get_partner(id)
 		if partner != 0:
 			send(partner, {"type": "patch", "state": changes})
 
 	# "ping" needs no reply, the traffic keeps the connection alive
+
+
+func valid_turn(state: Dictionary, changes: Dictionary, adult: bool) -> bool:
+	var turn = changes.book_turn
+	var order = state.get("book_order", changes.get("book_order", []))
+	if not turn is Array or turn.size() != 3 or not order is Array or order.is_empty():
+		return false
+	var previous: Array = state.get("book_turn", [])
+	var next_round := 0 if previous.is_empty() else int(previous[0]) + 1
+	if turn[0] != next_round or turn[2] != ACTIVE or next_round > order.size():
+		return false
+	# Child places the last book (round 0) and answers the first clue (round 1).
+	var adult_turn := next_round > 0 and next_round % 2 == 0
+	var expected := int(order[next_round]) if next_round < order.size() else -1
+	return adult == adult_turn and turn[1] == expected
 
 
 func get_partner(id: int) -> int:

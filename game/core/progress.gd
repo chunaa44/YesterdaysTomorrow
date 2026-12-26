@@ -136,15 +136,31 @@ func sprouted() -> bool:
 func bloomed() -> bool:
 	return leaves == TARGET_LEAVES and stems == TARGET_STEMS
 
+# The Child previews unconfirmed taps without publishing predicted counts or rewards.
+func plant_display(adult: bool) -> Vector2i:
+	var result := Vector2i(leaves, stems)
+	if adult or bloomed() or not sprouted():
+		return result
+	var applied := applied_plant_taps
+	if child_reset_at > applied:
+		result = Vector2i(0, 1)
+		applied = child_reset_at
+	for i in mini(PLANT_LIMIT, child_plant_taps - applied):
+		result = _growth(result, false)
+		if result == Vector2i(TARGET_LEAVES, TARGET_STEMS):
+			break
+	return result
+
+static func _growth(counts: Vector2i, adult: bool) -> Vector2i:
+	var delta := Vector2i(2, -1) if adult else Vector2i(-1, 2)
+	return (counts + delta).clampi(0, PLANT_LIMIT)
+
 func apply_child_taps() -> void:
 	if applied_plant_taps >= child_plant_taps:
 		return
-	if child_reset_at > applied_plant_taps:
-		apply(false, "reset_plant")
-		applied_plant_taps = child_reset_at
-	# Repeated Child taps saturate both quantities within PLANT_LIMIT moves.
-	for i in mini(PLANT_LIMIT, child_plant_taps - applied_plant_taps):
-		touch_plant(false)
+	var result := plant_display(false)
+	leaves = result.x
+	stems = result.y
 	applied_plant_taps = child_plant_taps
 
 func sprout() -> void:
@@ -167,8 +183,9 @@ func touch_plant(adult: bool) -> String:
 		return ""
 	if bloomed():
 		return ""
-	leaves = clampi(leaves + (2 if adult else -1), 0, PLANT_LIMIT)
-	stems = clampi(stems + (-1 if adult else 2), 0, PLANT_LIMIT)
+	var result := _growth(Vector2i(leaves, stems), adult)
+	leaves = result.x
+	stems = result.y
 	return ""
 
 static func window_code() -> String:
@@ -280,7 +297,7 @@ func _offer_book(round_id: int) -> void:
 	var index := book_order[round_id] if round_id < BOOK_ROUNDS else -1
 	book_turn = [round_id, index, BookPhase.OFFER]
 
-func receive_book_turn(data: Variant, restoring: bool) -> bool:
+func receive_book_turn(data: Variant, restoring: bool, direct := false) -> bool:
 	if not data is Array or data.size() != 3 or not shelf_complete() or book_order.size() != BOOK_ROUNDS:
 		return false
 	for part in data:
@@ -293,6 +310,12 @@ func receive_book_turn(data: Variant, restoring: bool) -> bool:
 	var expected := book_order[round_id] if round_id < BOOK_ROUNDS else -1
 	if int(data[1]) != expected:
 		return false
+	if direct:
+		# WebSockets preserve order. Only a reconnect snapshot may skip a round.
+		if phase != BookPhase.ACTIVE or (not restoring and round_id != book_step() + 1):
+			return false
+		book_turn.assign(data)
+		return true
 	var current := -1 if book_turn.is_empty() else 3 * book_turn[0] + book_turn[2]
 	var incoming := 3 * round_id + phase
 	# Only a saved room snapshot can skip intermediate messages.
@@ -306,15 +329,15 @@ func is_book_retry(data: Variant) -> bool:
 		and data[0] == book_turn[0] and data[1] == book_turn[1] \
 		and book_turn[2] > BookPhase.OFFER and data[2] == book_turn[2] - 1
 
-func sync_books(adult: bool, online: bool) -> bool:
+func sync_books(adult: bool, handshake: bool) -> bool:
 	if not shelf_complete() or book_order.size() != BOOK_ROUNDS:
 		return false
 	if book_turn.is_empty():
-		if online and not adult:
+		if handshake and not adult:
 			return true # Child waits for Adult to propose the first book.
 		_offer_book(0)
 	var proposer := adult == (book_turn[0] % 2 == 0)
-	if not online:
+	if not handshake:
 		book_turn[2] = BookPhase.ACTIVE
 	elif book_turn[2] == BookPhase.OFFER and not proposer:
 		# The view stops its old motion before main sends this receipt.

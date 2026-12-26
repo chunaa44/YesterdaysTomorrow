@@ -82,7 +82,7 @@ func show_page(id: String, s: Progress, adult: bool) -> void:
 	page = id
 	show()
 	var tray := id in ["desk_upper", "desk_lower", "drawer", "nightstand", "compartment", "case"]
-	$ResetPlant.visible = id == "plant" and s.sprouted() and not s.bloomed() and (s.leaves != 0 or s.stems != 1)
+	$ResetPlant.visible = id == "plant" and s.sprouted() and not s.bloomed() and s.plant_display(adult) != Vector2i(0, 1)
 	$Detail.visible = id in ["mirror", "digital_clock"]
 	var side_sheet := id == "worksheet" and not s.notes_taken
 	$Board.visible = id == "study_board" or side_sheet
