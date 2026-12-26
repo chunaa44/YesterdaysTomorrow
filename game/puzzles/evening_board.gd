@@ -1,5 +1,6 @@
 extends Control
 
+const Digits = preload("res://puzzles/digits.gd")
 const Progress = preload("res://core/progress.gd")
 const WindowArt = preload("res://puzzles/evening_window.gd")
 const Shape = Progress.Shape
@@ -214,7 +215,6 @@ func _half_row(strip: Control, row: int, half: int) -> void:
 	var y := strip.size.y if half == 1 else 0.0
 	strip.draw_set_transform(Vector2(0,y), 0, Vector2(strip.size.x/228.0,0.50))
 	var terms: Array = EQUATIONS[row]
-	var font := strip.get_theme_default_font()
 	WindowArt.symbol(strip, terms[0], Vector2(47,0), 16, INK, 4)
 	strip.draw_rect(Rect2(75,-2,22,4),INK)
 	strip.draw_rect(Rect2(84,-11,4,22),INK)
@@ -224,7 +224,7 @@ func _half_row(strip: Control, row: int, half: int) -> void:
 	if terms[2] == -1:
 		WindowArt.symbol(strip, Shape.MOON, Vector2(194,0), 16, INK, 4)
 	else:
-		strip.draw_string(font, Vector2(174,14), str(terms[2]), HORIZONTAL_ALIGNMENT_CENTER, 40, 38, INK)
+		Digits.draw(strip, Vector2(194, 0), str(terms[2]), 4, INK)
 	strip.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func _star_wheel(view: Control) -> void:
@@ -243,7 +243,7 @@ func _star_wheel(view: Control) -> void:
 		var pos := center + Vector2.from_angle(angle) * 71
 		var cluster: int = Progress.FLIGHT[(i + 4) % count]
 		var number := str(Progress.STAR_COUNTS[cluster])
-		view.draw_string(view.get_theme_default_font(), pos + Vector2(-19, 12), number, HORIZONTAL_ALIGNMENT_CENTER, 38, 33, INK)
+		Digits.draw(view, pos, number, 4, INK)
 		var end := angle + arc - 0.30
 		view.draw_arc(center, 71, angle + 0.30, end, 16, INK, 3, true)
 		var tip := center + Vector2.from_angle(end) * 71
@@ -256,8 +256,8 @@ func _order(view: Control) -> void:
 	view.draw_line(origin+Vector2(74,0), origin+Vector2(74,148), INK, 4)
 	view.draw_line(origin+Vector2(0,74), origin+Vector2(148,74), INK, 4)
 	for pane in 4:
-		var pos := origin + Vector2(74*(pane%2), 53 if pane < 2 else 127)
-		view.draw_string(view.get_theme_default_font(), pos, str(Progress.ORDER.find(pane)+1), HORIZONTAL_ALIGNMENT_CENTER, 74, 44, INK)
+		var pos := origin + Vector2(37 + 74 * (pane % 2), 37 if pane < 2 else 111)
+		Digits.draw(view, pos, str(Progress.ORDER.find(pane) + 1), 5, INK)
 
 # The stem meets at the paper edges when the two sheets overlap up to the pin.
 func _plant_hint(view: Control, top: bool) -> void:

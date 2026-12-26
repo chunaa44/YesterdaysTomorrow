@@ -2,7 +2,7 @@
 
 A two-player cooperative point-and-click puzzle game built with Godot 4.7 for the browser. The Adult explores a dim room in the present. The Child explores a childhood memory of the same room. Each player sees clues the other needs.
 
-Talk to each other as you explore. Each player needs a wooden X and O to unlock the boxes in the exit cabinets. The game ends when both doors are open. All in-game text is in Mongolian.
+Talk to each other as you explore. Each player needs a wooden X and O to unlock the boxes in the exit cabinets. The game ends when both doors are open. The game is in Mongolian.
 
 ## Getting started
 
@@ -10,9 +10,9 @@ Open [game/project.godot](game/project.godot) in Godot 4.7 and press **F5**. Bot
 
 ### Play together online
 
-1. Choose **1 · Том хүн** (Adult) or **2 · Хүүхэд** (Child).
+1. Choose **Том хүн** (Adult) or **Хүүхэд** (Child). A gold arrow marks your selection.
 2. One player clicks **Өрөө үүсгэх** and shares the four-character room code.
-3. The other player selects the opposite role, enters the code and clicks **Нэгдэх**.
+3. The other player selects the opposite role, enters the code in the four blank spaces and clicks **Нэгдэх** or presses **Enter**.
 
 The default connection uses the Render server. The first connection may take longer after a period of inactivity.
 
@@ -23,6 +23,10 @@ The default connection uses the Render server. The first connection may take lon
 3. Use **Шинээр эхлэх** only when you want to reset the game.
 
 Use the side arrows or left and right arrow keys to turn around. Click objects to inspect them. Use the down arrow to close a close-up.
+
+When the Child clicks a blurry object, **Санахгүй байна…** (“I can’t remember…”) appears. Solve other puzzles with your partner and come back when the object comes into focus.
+
+On the chest lock, click above or below a digit to turn the wheel, or type the code with the number keys. **Backspace** clears the previous digit.
 
 ### Test two clients on one computer
 
@@ -122,6 +126,8 @@ Each player places their X and O into their own exit-cabinet box. **All four pie
 |---|---|
 | [game/](game/) | Godot client, rooms, interface, puzzles and art |
 | [game/core/progress.gd](game/core/progress.gd) | Puzzle rules, item ownership and shared progress |
+| [game/ui/lobby.gd](game/ui/lobby.gd) | Multiplayer role selection, room codes and connection status |
+| [game/puzzles/digits.gd](game/puzzles/digits.gd) | Centers digits on locks, the laptop, the worksheet and the evening board |
 | [game/main.gd](game/main.gd) | Player input, room changes and memory restoration |
 | [game/core/net.gd](game/core/net.gd) | WebSocket client and shared state updates |
 | [server/](server/) | Headless Godot room relay and Dockerfile |
@@ -129,6 +135,12 @@ Each player places their X and O into their own exit-cabinet box. **All four pie
 | [docs/NETWORK_PROTOCOL.md](docs/NETWORK_PROTOCOL.md) | Network protocol notes |
 
 The project notes include older puzzle designs. The walkthrough above describes the current implementation.
+
+### Typography
+
+The game uses [Monocraft](game/ui/Monocraft.ttf) by Idrees Hassan under the [SIL Open Font License](game/ui/Monocraft-OFL.txt). Godot loads the bundled font from the project settings. No system font installation is needed.
+
+The digit drawing helper uses Monocraft’s pixel grid. After changing fonts, check the placement of digits on both locks and verify that **Ө ө Ү ү Ё ё** display correctly.
 
 ### Server and deployment
 

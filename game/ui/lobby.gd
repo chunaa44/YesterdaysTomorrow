@@ -2,6 +2,8 @@ extends Control
 ## Lobby overlay. main.gd adds it in _ready().
 ## Create or join a room, then the game starts once both players are in.
 
+const PAPER := Color("#e8e4d9")
+const GOLD := Color("#ddb76a")
 const MAX_TRIES := 40
 
 var started := false
@@ -32,7 +34,7 @@ func _ready() -> void:
 func _build() -> void:
 	panel = ColorRect.new()
 	panel.name = "Panel"
-	panel.color = Color(0.1059, 0.1255, 0.1922, 1)
+	panel.color = Color("#141414")
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -41,57 +43,68 @@ func _build() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	form = VBoxContainer.new()
-	form.custom_minimum_size = Vector2(480, 0)
+	form.custom_minimum_size = Vector2(600, 0)
 	form.add_theme_constant_override("separation", 16)
 	center.add_child(form)
 
-	_label("Хамтдаа тоглох", 40, Color(1, 0.7961, 0.5098))
-	_divider()
+	_label("Yesterday's Tomorrow", 45, PAPER)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 24
+	form.add_child(gap)
 
-	_label("Дүр сонгох", 18, Color(0.9137, 0.8471, 0.7412))
 	var roles := HBoxContainer.new()
-	roles.add_theme_constant_override("separation", 10)
+	roles.alignment = BoxContainer.ALIGNMENT_CENTER
+	roles.add_theme_constant_override("separation", 27)
 	form.add_child(roles)
 	var group := ButtonGroup.new()
-	for entry in [["Adult", "1 · Том хүн", "adult"], ["Child", "2 · Хүүхэд", "child"]]:
-		var pick := _button(entry[0], entry[1])
+	for entry in [["Adult", "Том хүн", "adult"], ["Child", "Хүүхэд", "child"]]:
+		var caption: String = entry[1]
+		var pick := _button(entry[0], caption)
 		pick.toggle_mode = true
 		pick.button_group = group
+		pick.custom_minimum_size.x = 176
+		pick.toggled.connect(func(active: bool):
+			pick.text = ("▶ " if active else "") + caption
+		)
 		pick.button_pressed = entry[2] == role
-		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.pressed.connect(func(): role = entry[2])
 		roles.add_child(pick)
-	_divider()
 
 	var create := _button("Create", "Өрөө үүсгэх")
 	create.pressed.connect(_create_pressed)
 	form.add_child(create)
-	_divider()
 
-	_label("Өрөөний кодоор нэгдэх", 18, Color(0.9137, 0.8471, 0.7412))
 	var join_row := HBoxContainer.new()
-	join_row.add_theme_constant_override("separation", 10)
+	join_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	join_row.add_theme_constant_override("separation", 24)
 	form.add_child(join_row)
 	code_input = LineEdit.new()
 	code_input.name = "CodeInput"
-	code_input.placeholder_text = "Өрөөний код"
+	code_input.placeholder_text = "_ _ _ _"
+	code_input.tooltip_text = "Өрөөний код"
+	code_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	code_input.caret_blink = true
 	code_input.max_length = 4
-	code_input.custom_minimum_size = Vector2(220, 52)
+	code_input.custom_minimum_size = Vector2(144, 52)
+	code_input.add_theme_font_size_override("font_size", 27)
+	code_input.add_theme_color_override("font_color", PAPER)
+	code_input.add_theme_color_override("font_placeholder_color", PAPER)
+	code_input.add_theme_color_override("caret_color", GOLD)
+	for state in ["normal", "focus", "read_only"]:
+		code_input.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	code_input.text_submitted.connect(func(_text): _join_pressed())
 	join_row.add_child(code_input)
 	var join := _button("Join", "Нэгдэх")
-	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join.pressed.connect(_join_pressed)
 	join_row.add_child(join)
-	_divider()
 
 	var offline := _button("Offline", "Дотооддоо турших")
+	offline.add_theme_font_size_override("font_size", 24)
 	offline.pressed.connect(queue_free)
 	form.add_child(offline)
-	_divider()
 
-	status = _label("", 19, Color(0.5686, 0.8196, 0.7451))
-	status.custom_minimum_size = Vector2(0, 60)
+	status = _label("", 20, GOLD)
+	status.custom_minimum_size = Vector2(0, 84)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	banner = Label.new()
@@ -100,7 +113,7 @@ func _build() -> void:
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.position = Vector2(16, 12)
 	banner.add_theme_font_size_override("font_size", 20)
-	banner.add_theme_color_override("font_color", Color(1, 0.8, 0.506))
+	banner.add_theme_color_override("font_color", GOLD)
 	banner.add_theme_color_override("font_outline_color", Color(0.09, 0.1, 0.16))
 	banner.add_theme_constant_override("outline_size", 8)
 	add_child(banner)
@@ -116,20 +129,17 @@ func _label(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _divider() -> void:
-	var line := HSeparator.new()
-	var style := StyleBoxLine.new()
-	style.color = Color(0.2510, 0.2863, 0.3765)
-	style.thickness = 2
-	line.add_theme_stylebox_override("separator", style)
-	form.add_child(line)
-
-
 func _button(button_name: String, text: String) -> Button:
 	var button := Button.new()
 	button.name = button_name
 	button.text = text
-	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 27)
+	button.add_theme_color_override("font_color", PAPER)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for state in ["hover", "pressed", "hover_pressed", "focus"]:
+		button.add_theme_color_override("font_" + state + "_color", GOLD)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.custom_minimum_size = Vector2(0, 52)
 	return button

@@ -1,5 +1,6 @@
 extends Control
 
+const Digits = preload("res://puzzles/digits.gd")
 const Progress = preload("res://core/progress.gd")
 const Art = preload("res://puzzles/evening_window.gd")
 const INK := Color("#403242")
@@ -276,7 +277,7 @@ func _draw_sheet() -> void:
 			var value := state.symbol_notes[ROWS[i]]
 			sheet.draw_rect(Rect2(at-Vector2(37,33),Vector2(74,66)),color,false,4 if selected == i and not state.notes_correct() else 2)
 			if value >= 0:
-				sheet.draw_string(get_theme_default_font(),at+Vector2(-35,14),str(value),HORIZONTAL_ALIGNMENT_CENTER,70,40,color)
+				Digits.draw(sheet, at, str(value), 4, color)
 		if state.notes_correct():
 			sheet.draw_polyline(PackedVector2Array([Vector2(121,422),Vector2(133,433),Vector2(155,409)]),GREEN,6,true)
 		return
@@ -290,8 +291,10 @@ func _draw_sheet() -> void:
 			sheet.draw_rect(Rect2(114,y+dy-2,23,4), INK)
 		var value := state.symbol_notes[kind]
 		var ink := GREEN if state.notes_correct() else INK
-		sheet.draw_string(get_theme_default_font(), Vector2(209,y+14), "_" if value < 0 else str(value),
-			HORIZONTAL_ALIGNMENT_CENTER, 70, 40, ink)
+		if value < 0:
+			sheet.draw_rect(Rect2(232, y + 14, 24, 4), ink)
+		else:
+			Digits.draw(sheet, Vector2(244, y), str(value), 4, ink)
 	if state.notes_correct():
 		sheet.draw_circle(Vector2(185,417), 26, GREEN)
 		sheet.draw_polyline(PackedVector2Array([Vector2(172,417),Vector2(181,426),Vector2(199,407)]), PAPER, 5, true)
@@ -306,4 +309,4 @@ func _draw() -> void:
 		var p := _cell(i)
 		draw_rect(Rect2(p-Vector2(49,44), Vector2(98,88)), INK)
 		draw_rect(Rect2(p-Vector2(44,39), Vector2(88,78)), PAPER)
-		draw_string(get_theme_default_font(), p+Vector2(-44,20), str(state.drawer_digits[i]), HORIZONTAL_ALIGNMENT_CENTER, 88, 56, INK)
+		Digits.draw(self, p, str(state.drawer_digits[i]), 6, INK)
