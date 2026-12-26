@@ -9,11 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://byadei1jpcbis" path="res://assets/child/study/closed_book.png" id="notebook"]
 [ext_resource type="Texture2D" uid="uid://7drxdduadgd6" path="res://assets/child/study/window.png" id="window"]
 
-[sub_resource type="AtlasTexture" id="plain_note"]
-atlas = ExtResource("9_58xfv")
-region = Rect2(0, 28, 117, 87)
-filter_clip = true
-
 [sub_resource type="Shader" id="glass"]
 code = "shader_type canvas_item;
 
@@ -38,6 +33,11 @@ region = Rect2(670, 43, 239, 86)
 [sub_resource type="AtlasTexture" id="drawer_lower"]
 atlas = ExtResource("desk")
 region = Rect2(670, 136, 239, 86)
+
+[sub_resource type="AtlasTexture" id="plain_note"]
+atlas = ExtResource("9_58xfv")
+region = Rect2(0, 28, 117, 87)
+filter_clip = true
 
 [node name="Study" type="Control" unique_id=587036601]
 texture_filter = 1
@@ -152,7 +152,7 @@ ignore_texture_size = true
 stretch_mode = 0
 metadata/intent = "study_board"
 
-[node name="Worksheet" type="Button" parent="Board" groups=["interact"]]
+[node name="Worksheet" type="Button" parent="Board" unique_id=656692001 groups=["interact"]]
 layout_mode = 0
 offset_left = 284.0
 offset_top = 90.0
@@ -164,7 +164,7 @@ flat = true
 metadata/intent = "worksheet"
 
 [node name="Paper1" type="Control" parent="Board" unique_id=1691513432]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 47.0
 offset_top = 50.0
 offset_right = 135.0
@@ -180,7 +180,7 @@ ignore_texture_size = true
 stretch_mode = 0
 
 [node name="Paper2" type="Control" parent="Board" unique_id=1422664162]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 115.0
 offset_top = 40.0
 offset_right = 203.0
@@ -196,7 +196,7 @@ ignore_texture_size = true
 stretch_mode = 0
 
 [node name="Paper3" type="Control" parent="Board" unique_id=2078552126]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 102.0
 offset_top = 118.0
 offset_right = 190.0
@@ -212,7 +212,7 @@ ignore_texture_size = true
 stretch_mode = 0
 
 [node name="Paper4" type="Control" parent="Board" unique_id=1041416723]
-layout_mode = 0
+anchors_preset = 0
 offset_left = 58.0
 offset_top = 159.0
 offset_right = 146.0
@@ -227,15 +227,15 @@ texture_normal = SubResource("plain_note")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Paper5" type="Control" parent="Board"]
-layout_mode = 0
+[node name="Paper5" type="Control" parent="Board" unique_id=1254695360]
+anchors_preset = 0
 offset_left = 32.0
 offset_top = 94.0
 offset_right = 120.0
 offset_bottom = 172.0
 mouse_filter = 2
 
-[node name="TextureButton" type="TextureButton" parent="Board/Paper5"]
+[node name="TextureButton" type="TextureButton" parent="Board/Paper5" unique_id=835684052]
 layout_mode = 0
 offset_right = 88.0
 offset_bottom = 78.0
@@ -243,15 +243,15 @@ texture_normal = SubResource("plain_note")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Paper6" type="Control" parent="Board"]
-layout_mode = 0
+[node name="Paper6" type="Control" parent="Board" unique_id=964320536]
+anchors_preset = 0
 offset_left = 135.0
 offset_top = 148.0
 offset_right = 223.0
 offset_bottom = 226.0
 mouse_filter = 2
 
-[node name="TextureButton" type="TextureButton" parent="Board/Paper6"]
+[node name="TextureButton" type="TextureButton" parent="Board/Paper6" unique_id=1278535099]
 layout_mode = 0
 offset_right = 88.0
 offset_bottom = 78.0
